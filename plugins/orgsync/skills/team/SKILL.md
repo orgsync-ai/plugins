@@ -75,6 +75,7 @@ replace each one with the name or "they".
    company in with /orgsync:import. When the person is an AI employee's responsible human, leave judging its unjudged
    check-in to them: ask "Want to judge Scout's check-in?", never "I can judge…", since the verdict and reason are
    theirs. Offer to pause it the same way, saying that the AI employees below it pause too; an Owner who wants them all
-   stopped can pause every one at once (`pause_all`). Their asking for a pause is not their yes to its confirmation:
-   show who it stops and wait for their yes. Follow [AI employees](../orgsync/references/ai-employees.md), and act only
+   stopped uses Pause all AI employees on the AI employees page in OrgSync's web app, not a call (nor a `pause` for
+   each one). Their asking for a
+   pause is not their yes to its confirmation: show who it stops and wait for their yes. Follow [AI employees](../orgsync/references/ai-employees.md), and act only
    when the person asks.

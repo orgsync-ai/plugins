@@ -91,9 +91,9 @@ all of one AI employee's rules, at most 10 a day and 40 a week are approved this
   responsible human sets one, and only the person who set a rule renews or narrows it (a new responsible human creates
   their own); an Owner may also end one. Renewing a paused rule resumes it; narrowing it keeps it paused. A Member who
   answers for an AI employee sets its rules the same way: OrgSync offers them `employees` for it, and every other
-  operation keeps its own limits (pause all and resume all stay an Owner's).
+  operation keeps its own limits (pausing or resuming them all at once is the Owner's button in the web app).
 - **A yes in chat never sets a rule**, from any app. On `standing_rule_chat_refused`, nothing changed: tell the person
-  to set it in an AI app that shows OrgSync's prompt.
+  to set it in an AI app that shows OrgSync's prompt (OrgSync's web app does not set rules).
 - **A rule pauses itself** when a source it shared gets a problem report, the person declines a sampled item, the
   goal's decision moves, the AI employee is paused or lowered to Supervised, or its responsible human changes. Renewing
   it is the person's yes to start it again. A sampled request the AI employee replaces, by editing the draft or sharing
@@ -157,20 +157,13 @@ then call `employees` with the `operation`, its `personId` as `employeePersonId`
 
 ### Pause all, resume all
 
-When an Owner wants every AI employee stopped at once, call `employees` with `operation: "pause_all"`, their own
-`reason` and a fresh `idempotencyKey`. It takes the same confirmation as `pause`; the `confirmation` lists the
-`employees` it stops now and in how many `branches`: show the count and names from it, never a list you read earlier.
-Their asking to pause all is not their yes to it: show the confirmation, end your reply asking, and repeat the call
-only after their next message says yes to what it lists.
-The receipt's `fleet` says which it `changed`, how many it `skipped` (they changed meanwhile) and how many still run
-(`remaining`). If the call failed, repeat it with the same `idempotencyKey`: it finishes what it listed. If
-`remaining` is still not 0 (one was hired or changed meanwhile), say so and offer to pause all again with a new
-`idempotencyKey`. One paused because its responsible human left is paused again as the person's pause, so it stays
-paused when a new responsible human accepts.
-
-`resume_all` takes OrgSync's prompt only, like `resume`, and resumes only those a person paused: one paused because
-its responsible human left, or by a restore, stays paused. To resume some of them, pass their `personIds` from the
-prompt's list. On `fleet_control_unavailable`, nothing changed: pause or resume each one instead.
+Stopping every AI employee at once is not a call you make. It is the Owner's own button: **Pause all AI employees**
+(and **Resume all**) on the AI employees page in OrgSync's web app (Settings, Team), signed in. The page lists who it
+changes and the Owner confirms there. When someone asks you to pause all of them, make no `employees` call, not even
+a `pause` for each one in its place, however few are running, and tell them in one or two lines: an Owner uses that button (name it and where it
+is); anyone else asks an Owner. Only if they then say they want some paused one at a time, pause each one they answer
+for with `pause` as above. The person's own Pause in OrgSync for Mac stops only their own Mac's AI work, nobody
+else's. If an older call answers `fleet_control_web_only`, nothing changed: say the same.
 
 ## What they did
 

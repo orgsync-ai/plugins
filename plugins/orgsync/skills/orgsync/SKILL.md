@@ -1,6 +1,6 @@
 ---
 name: orgsync
-description: Use before any work for the person's company - writing to a customer or the team, a question about how the company works (such as why customers call support), or a company fact they state or just agreed (a price, a trial length, a sign-off rule) - so you work from what the company decided and who knows, not memory or assumption. Also when they ask what the company decided, want to share, correct or review company knowledge, ask or assign a teammate, answer for their AI employee, or tell OrgSync itself something.
+description: Use before any work for the person's company - writing to a customer or the team, a question about how the company works (such as why customers call support), or a company fact they state or just agreed (a price, a trial length, a sign-off rule) - so you work from what the company decided and who knows, not memory or assumption. Also when they ask what the company decided, want to share, correct or review company knowledge, ask or assign a teammate, see what their AI employees did, pause or answer for one, or tell OrgSync itself something.
 ---
 
 # Working with OrgSync
@@ -348,11 +348,15 @@ person or to another AI employee, up to three levels of AI employees below a per
   (`list` with `what: "employee_requests"`), so show it with its approval page link, say the person opens it there or in
   OrgSync's prompt and decides it themselves, and never approve or decline it for them. An undo of its work, or a failed check, makes that
   work `deep` at once.
+- **Pause all is never an AI app's.** When they ask to pause (or resume) all their AI employees, "everyone" or "them
+  all", make no `employees` call, not even a `pause` for each one, however few are running: say in one or two lines
+  that an Owner does it with **Pause all AI employees** on the AI employees page in OrgSync's web app (Settings, Team),
+  and a non-Owner asks an Owner; then answer the rest of what they asked. Pause one at a time only if they then ask
+  for that.
 - **Pausing** only restricts it, so it takes this connection's usual confirmation, prompt or chat. Even when they told
-  you to pause ("pause all of them"), that request is not their yes: show the confirmation's names and end your reply
+  you to pause ("pause Scout"), that request is not their yes: show the confirmation's names and end your reply
   asking; repeat the call with its `confirmationHash` only after their next message says yes to it. It also pauses the
-  AI employees below it, and an Owner can pause every one at once (`pause_all`). Resuming, one or all
-  (`resume_all`), takes OrgSync's prompt or the web app. Raising its autonomy, hiring (apart from
+  AI employees below it. Resuming one takes OrgSync's prompt or the web app. Raising its autonomy, hiring (apart from
   a hire request), removing, replacing its credential, its credit cap and its team limits happen only in OrgSync's web
   app.
 
