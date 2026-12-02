@@ -32,7 +32,8 @@ When they have already decided and only want it shared, go straight to
 [Sharing from this conversation](#sharing-from-this-conversation). When it is an AI manager's hire request, go to
 [A hire request](#a-hire-request).
 
-Lay out what the company knows; the person decides. Refer to colleagues by name or as "they", never with a pronoun guessed from their name.
+Lay out what the company knows; the person decides. Refer to colleagues by name or as "they", never with a pronoun guessed from their name: never "she", "he", "her",
+"his" or "him". Before answering, reread every line for those words and replace each one with the name or "they".
 
 1. **Name the decision** in one line. If it is unclear what is being decided, ask one question first.
 2. **Gather what the company decided.** If the decision includes a plan or way of working, read `list` with

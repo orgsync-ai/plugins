@@ -139,7 +139,8 @@ Examples:
   call with its key and hash. Otherwise end with a question they can answer in a word or numbers ("Yes, or drop which
   numbers?"). Whatever the format, the answer comes from the person, never from you.
 - **Plain words.** Use names and titles, never IDs, hashes or raw JSON. Refer to a colleague by name or as "they",
-  never with a pronoun guessed from their name. Say "suggested fix" for a correction proposal,
+  never with a pronoun guessed from their name ("she", "he", "her", "his", "him"); reread each line for those words
+  before answering. Say "suggested fix" for a correction proposal,
   "questioned" for a disputed source, "reported, not decided" for reported information, and "replaces …".
 - **Honest results.** Report only what OrgSync returned. Relay a refusal's plain-words `message` as given, keeping to
   the part meant for the person (what happened, what they can do) in one or two lines; carry out, rather than repeat,
@@ -181,7 +182,8 @@ cited search.
 ## Answering from company context
 
 1. Call `readPermittedContext` with the question. For "what did we decide about …", add
-   `knowledgeStatus: "accepted_decision"`.
+   `knowledgeStatus: "accepted_decision"`. A question about a spec (what to build or deliver) starts instead with free
+   `list` with `what: "specs"`, then `readSource`, as [Specs](#before-planning-work) describes.
 2. Answer only from its `evidence`, citing each source by its title from `sources`, never from memory or earlier
    chats. Lead with the answer; the citation is the title and status in a few words. Describe each status honestly:
    `knowledgeStatusSet.via` of `publication` is reported information, not an endorsement; `status_change` or
@@ -281,7 +283,9 @@ the work orders under each: free `list` with `what: "plan"` shows what is off pl
 or `all`; filters `period`, `tagId`, `teamOf`). /orgsync:goals drafts a plan for the person's yes; /orgsync:team and
 /orgsync:review lead with what is off plan. On `plan_unavailable`, read `objectives` and `board` instead. Each item names the tool and `operation` that answers it, and items sharing a
 `batchGroup` may be answered together: work orders with `review_batch`, an AI employee's requests with `employees`
-`decide` and `items`.
+`decide` and `items`. A queue item of `kind` `employee_approval` carries no content or page: read `list` with
+`what: "employee_requests"` for its approval page link (https://orgsync.co followed by its `webPath`) and give that
+link, saying the person decides it there or in OrgSync's prompt.
 
 **Threads on goals and work orders.** Where OrgSync offers `talk`, talk about a goal or a work order stays on it. Read a
 thread with free `talk`, `operation: "read"` and the goal's `objectiveId`, the work order's `collaborationId` or a
@@ -326,7 +330,10 @@ person or to another AI employee, up to three levels of AI employees below a per
   point out where it misses the request's criteria, but accepting it, asking for changes or calling it inconclusive is
   the person's call, so give no verdict of your own.
 - **What they did**, with the reason each gave and on whose authority, is `list` with `what: "activity"`; that reason
-  is its report too.
+  is its report too, so give each as what the AI employee says ("Scout says it collected …"): OrgSync records that it
+  acted and the reason it gave, not that the reason is true. Give the reason it wrote, never one you infer, and
+  "no reason given" when `reason` is null. Name the work by its title or kind and who approved as
+  "you" (their own `personId`) or by name, never by an id or handle.
 - **Decide once.** Its responsible human may set a standing rule that approves one narrow kind of its routine requests
   without asking each time, within caps, while a random sample still asks them. Only OrgSync's own prompt sets one,
   never a yes in chat; read them with `list` and `what: "rules"`. An item approved under a rule was
@@ -337,9 +344,13 @@ person or to another AI employee, up to three levels of AI employees below a per
   on the person's word; lowering, the ceiling, kinds of work and sensitive marks always ask. Only a person sets a level;
   an AI employee never does. At either level an AI employee's breakdown into work orders waits for a person's yes; at
   `deep` a person, never an AI manager, reviews each part. Anything it would send, post, pay or release outside the
-  company asks a person first, decided alone with its content open. An undo of its work, or a failed check, makes that
+  company asks a person first, decided alone with its content open: it is an approval request with `action` `outward`
+  (`list` with `what: "employee_requests"`), so show it with its approval page link, say the person opens it there or in
+  OrgSync's prompt and decides it themselves, and never approve or decline it for them. An undo of its work, or a failed check, makes that
   work `deep` at once.
-- **Pausing** only restricts it, so it takes this connection's usual confirmation, prompt or chat; it also pauses the
+- **Pausing** only restricts it, so it takes this connection's usual confirmation, prompt or chat. Even when they told
+  you to pause ("pause all of them"), that request is not their yes: show the confirmation's names and end your reply
+  asking; repeat the call with its `confirmationHash` only after their next message says yes to it. It also pauses the
   AI employees below it, and an Owner can pause every one at once (`pause_all`). Resuming, one or all
   (`resume_all`), takes OrgSync's prompt or the web app. Raising its autonomy, hiring (apart from
   a hire request), removing, replacing its credential, its credit cap and its team limits happen only in OrgSync's web
@@ -425,7 +436,8 @@ when you only read it. Its reviewers see these counts as `usage` on the list, ne
 **Specs.** Free `list` with `what: "specs"` lists the company's current specs (what to build or deliver, in versions),
 each with `restsOnFlagged` when sources it rests on moved since. Open one with free `readSource`: its `revisions` are its
 versions, and `restsOn` names each source it rests on with a `flag` when that source changed. Tell the person which
-moved before relying on it; a new version through a correction is theirs to propose, and only one that sets
+moved before relying on it, and offer to draft the new version with them as a correction (`proposeCorrection` on the
+spec): the person you are helping can propose it, so offer that rather than sending them to someone else; never build on the moved source or re-pin the spec yourself. Only one that sets
 `repinRestsOn` moves the spec onto those sources' current revisions. To work from a spec, name it in a
 work order's `sourceReferences` at its current revision. To write one, follow [sharing](references/sharing.md).
 

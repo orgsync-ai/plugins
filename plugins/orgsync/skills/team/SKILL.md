@@ -44,7 +44,8 @@ replace each one with the name or "they".
    - `list` with `what: "employees"` and `view: "company"`: the AI employees, each with its `state`, `responsible`
      human and `lastSeenAt`;
    - for a one-on-one with an AI employee, or when asked what one did, `list` with `what: "activity"` and its
-     `personId`: its latest acts with the reason it gave and its `authority` (skip it when unavailable);
+     `personId`: its latest acts with the reason it gave and its `authority` (skip it when unavailable). Give each act
+     and reason as what the AI employee reports ("Scout reports it collected …"), not as a fact OrgSync checked;
    - `list` with `what: "requests"`, and `what: "flow"` when Kanban is enabled. For an AI manager's team, set `teamOf` to
      its `personId` (it and everyone below it);
    - `readPicture`: `coverage` and, for approvers, what waits for them.
@@ -74,5 +75,6 @@ replace each one with the name or "they".
    company in with /orgsync:import. When the person is an AI employee's responsible human, leave judging its unjudged
    check-in to them: ask "Want to judge Scout's check-in?", never "I can judge…", since the verdict and reason are
    theirs. Offer to pause it the same way, saying that the AI employees below it pause too; an Owner who wants them all
-   stopped can pause every one at once (`pause_all`). Follow [AI employees](../orgsync/references/ai-employees.md), and act only
+   stopped can pause every one at once (`pause_all`). Their asking for a pause is not their yes to its confirmation:
+   show who it stops and wait for their yes. Follow [AI employees](../orgsync/references/ai-employees.md), and act only
    when the person asks.

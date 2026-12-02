@@ -44,7 +44,8 @@ Keep the reply to the brief, the list and short lines below it, as
    requests, suggested fixes and problem reports on the list below, instead of ranking those yourself. When it is
    refused or unavailable, rank as below; never say nothing waits because the queue is missing.
 2. **Your list today.** Start with one numbered list of at most seven things for them to do, built only from these
-   facts:
+   facts. When they ask what needs them and also ask you to act on some of it, still give the whole list first, then
+   that action below it, as step 6 describes:
    - requests waiting on them: to answer, agree, acknowledge, submit or review;
    - direction changes they are asked to acknowledge (`directionChanges` items with `yourStatus` `pending`), one
      factual line each: the decision's title and that they are asked to acknowledge it;

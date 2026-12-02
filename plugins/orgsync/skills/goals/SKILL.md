@@ -70,7 +70,11 @@ Help the person set or revisit goals. Start with what they asked: $ARGUMENTS
    sets it; never ask again for each piece of work. The result's `involvement.effective` is the level in effect: a
    lowered company ceiling or a kind of work's level can hold it deeper. When `involvement_unavailable` comes back,
    say involvement is not on for this company yet. A listed goal's `involvement` gives its `level` and `why` (`own`,
-   `held` by the `layer` above, a `default`, or `trust_withdrawn`); say it in words when it bears on the work.
+   `held` by the `layer` above, a `default`, or `trust_withdrawn`); say it in words when it bears on the work. At
+   either level an AI employee asks before anything it would send, post, pay or release outside the company: that ask
+   is an approval request with `action` `outward` (`list` with `what: "employee_requests"`). Give its approval page
+   link (https://orgsync.co followed by its `webPath`), say the person opens it there or in OrgSync's prompt and decides
+   it alone, and never approve or decline it for them.
 7. **A plan from year to week.** When the person wants a plan, read `list` with `what: "plan"` and `view: "all"`, then
    draft the breakdown from the goal above: for a `year` goal, the `quarter` goals that would deliver it, each with its
    `supports`, owner, `dueOn` and key results; under a quarter goal its months, under a month its weeks. You draft;
