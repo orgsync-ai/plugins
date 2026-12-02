@@ -39,11 +39,17 @@ Keep the reply to the brief, the list and short lines below it, as
 1. Call `readPicture` and `list` with `what: "inbox"`, once each in this conversation. Both are free. Pass `since` only
    when the person named a time, as a full past date and time; otherwise OrgSync covers the last seven days. Later in
    the conversation answer from these results; read them again only when the person asks what changed since.
+   Also call free `list` with `what: "queue"` and `view: "all"` once. When it answers, it is OrgSync's own order of what
+   waits on them: `only_you` items first, then `you_or_another`. Use that order for the requests, AI employee approval
+   requests, suggested fixes and problem reports on the list below, instead of ranking those yourself. When it is
+   refused or unavailable, rank as below; never say nothing waits because the queue is missing.
 2. **Your list today.** Start with one numbered list of at most seven things for them to do, built only from these
    facts:
    - requests waiting on them: to answer, agree, acknowledge, submit or review;
    - direction changes they are asked to acknowledge (`directionChanges` items with `yourStatus` `pending`), one
      factual line each: the decision's title and that they are asked to acknowledge it;
+   - queue items with `kind` `record_thread`: one line each, the goal's or work order's title and that someone wrote to
+     them there; read it with `talk`, `operation: "read"` and the item's `subjectId` as `threadId` only when they ask;
    - for Owners and Decision approvers, suggested fixes and problem reports waiting for them, and newly shared
      sources they can accept;
    - for a responsible human, each approval request from their AI employees (`needsYou.employeeApprovals`), and each
@@ -108,7 +114,7 @@ Keep the reply to the brief, the list and short lines below it, as
 6. **Act from here.** Offer, in one line at the end, to work through the list in its order, one item at a time. For
    each, open it in full first, then offer only the actions it allows:
    - a request: answer, agree, decline, propose other terms, start, report a blocker, submit or review, as
-     /orgsync:request describes;
+     /orgsync:request describes; an AI employee's suggestion is added to its goal with `adopt` or declined, never agreed to;
    - a shared source, suggested fix or problem report (Owners and Decision approvers): accept, decide or look, as
      [managing sources](../orgsync/references/sources.md) describes;
    - their own private draft: share or discard, as [sharing](../orgsync/references/sharing.md) describes; captured
@@ -124,9 +130,15 @@ Keep the reply to the brief, the list and short lines below it, as
      `proposeCorrection`, `report_decision_outdated` with `report` `kind: "problem"`, and `not_a_conflict` or
      `not_relevant` with `report` `kind: "finding"`, its `findingId` and `findingVerdict`, free and saved on their word.
      A finding is never a reason to batch, and choosing nothing changes nothing.
+   - submitted work orders they review that share a queue `batchGroup`: read each one's result, evidence and checks
+     with them first, then accept them together with `collaborate` `operation: "review_batch"`, the group's goal as
+     `objectiveId`, a new `batchId`, and each item's `collaborationId`, `expectedRevision`, `submissionRevision` and their
+     result on every current check as `checkResults`. OrgSync's preview lists each item and keeps apart any that changed,
+     is flagged or has a check not passed; review those alone with `review`. An item with `flags`, or no `batchGroup`, is
+     always reviewed alone. Accepting together needs their explicit yes to that preview, never yours.
    When they pick several changes, confirm them together as one yes, as the ground rules' one yes per task describes;
-   a to-do change saves on their answer, without a preview, and so does their own `acknowledge` or `start`, or
-   `unblock` of a blocker they reported, made only when they say so, as /orgsync:request describes. Offering an action is not
+   a to-do change saves on their answer, without a preview, and so does their own `acknowledge` or `start`, `unblock`
+   of a blocker they reported, or `link` to where their work lives, made only when they say so, as /orgsync:request describes. Offering an action is not
    their word, and nothing on the list is. Reading, opening the picture and polling acknowledge nothing and agree to
    nothing. Stop when they want.
 

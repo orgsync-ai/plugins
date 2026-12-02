@@ -34,16 +34,19 @@ Help the person set or revisit goals. Start with what they asked: $ARGUMENTS
    `recordedAt` and `percent`, and `staleDays` since the last check-in.
 2. **A new goal.** Ask what result they want, what observable evidence counts as success, who is responsible, and by
    when; take every number, owner and date from the person. Agree a `dueOn` date and a `horizon` (`day`, `week`,
-   `month`, `quarter` or `custom`); an optional `periodStartOn`; and an optional weekly `reviewCadence` (weekday Sunday
-   zero to Saturday six, local time, time zone, start date and exceptions), shown in the confirmation.
+   `month`, `quarter`, `year` or `custom`); an optional `periodStartOn`; and an optional weekly `reviewCadence`
+   (weekday Sunday zero to Saturday six, local time, time zone, start date and exceptions), shown in the
+   confirmation.
 3. **Key results and tags.** When OKR is enabled, propose up to three `keyResults`, each with a short stable lowercase
    `keyResultId`, a `label`, and a `unit`, `baseline` and `target` when measurable (a null `target` is qualitative).
    Offer up to five `tagIds` from the active `tags`. A replacement that omits `keyResults` or `tagIds` keeps them; an
    empty list clears them.
-4. **A link.** A person goal may support one active company goal through `supports`: omit it to keep the link, null to
-   remove it, or the company goal's ID to set it. On reads, `supportsContext` gives the target's current title,
-   `revision` and `status`; a `linkedRevision` that differs means the company goal changed, and completed or dropped
-   means it closed. Neither changes the person goal; ask the person.
+4. **A link.** A person goal may support one active company goal through `supports`: omit it to keep the link, null
+   to remove it, or the company goal's ID to set it. A company goal may support a company goal of a longer horizon
+   (`year`, then `quarter`, `month`, `week`, `day`; `custom` has no place), which builds the plan. On reads,
+   `supportsContext` gives the target's current title, `revision` and `status`; a `linkedRevision` that differs means
+   the company goal changed, and completed or dropped means it closed. Neither changes the person goal; ask the
+   person.
    **An AI team's goals.** A goal of an AI employee under an AI manager may support a key result of the manager's goal:
    on a read, `supportsKeyResult` names that goal, key result and title (absent when the reader cannot see the goal).
    A person sets or removes the link in OrgSync's web app, the report's responsible human or an Owner; `setObjective`
@@ -58,10 +61,29 @@ Help the person set or revisit goals. Start with what they asked: $ARGUMENTS
    `decision_replaced` (with `replacedBy`) or `decision_unavailable`. Say which in one line and ask the person to
    continue (`reaffirm` at the current revision), revise (change the goal, or `remove` the link and `add` the decision
    that replaced it) or stop (`remove`, or drop the goal). Never choose for them; a link grants no access.
-6. **Who can change what.** Every member and their AI apps can read goals and their history. Owners and Decision
+6. **How involved.** When a goal starts, ask once how involved its owner wants to be, suggest a level with its reason,
+   and save it with `setObjective`, `operation: "involvement"`, the goal's current `expectedRevision` and `scope`, and
+   `involvement` with `level` `deep` (they approve the plan, each step's output waits for them, they accept the result)
+   or `moderate` (they approve the plan and accept the result; steps run). Suggest `deep` for work touching customers,
+   money, legal matters, hiring or people, `moderate` otherwise. Raising to `deep` saves on their word; `moderate`
+   asks for their yes. The goal itself does not change, and only its owner (an Owner for a company goal with none)
+   sets it; never ask again for each piece of work. The result's `involvement.effective` is the level in effect: a
+   lowered company ceiling or a kind of work's level can hold it deeper. When `involvement_unavailable` comes back,
+   say involvement is not on for this company yet. A listed goal's `involvement` gives its `level` and `why` (`own`,
+   `held` by the `layer` above, a `default`, or `trust_withdrawn`); say it in words when it bears on the work.
+7. **A plan from year to week.** When the person wants a plan, read `list` with `what: "plan"` and `view: "all"`, then
+   draft the breakdown from the goal above: for a `year` goal, the `quarter` goals that would deliver it, each with its
+   `supports`, owner, `dueOn` and key results; under a quarter goal its months, under a month its weeks. You draft;
+   the person approves. Show the whole breakdown first, take every target, owner and date from them, then save each goal
+   they keep with its own `setObjective` create and their yes, as step 8 says; never save a goal they did not agree.
+   The work under a goal is work orders, made with /orgsync:request. No Gantt charts, sprints or estimates: a goal's
+   `forecast` comes only from finished work of the same kind, at least five (`basedOn`), and none means not enough yet.
+   On `plan_horizon_unavailable` or `plan_unavailable`, the plan is not on for this company: use `quarter` and person
+   links. On `plan_support_invalid`, the horizons are in the wrong order; ask which goal it serves.
+8. **Who can change what.** Every member and their AI apps can read goals and their history. Owners and Decision
    approvers can change any goal and assign an active member; a Member changes only person goals they own. Being
    responsible for a goal grants no permission.
-7. **Save** with `setObjective` and a fresh `idempotencyKey` per intended change, with the person's `reason`:
+9. **Save** with `setObjective` and a fresh `idempotencyKey` per intended change, with the person's `reason`:
    - create: `operation: "create"`, a new `objectiveId`, `expectedRevision` 0, `scope` and the complete `objective`;
    - replace: `operation: "replace"`, the listed revision and every editable field (also for a link-only change);
    - complete or drop: the current revision and no other fields, only when the person judges the result. These are
@@ -70,7 +92,7 @@ Help the person set or revisit goals. Start with what they asked: $ARGUMENTS
    links included. After `confirmation_changed` or
    `objective_revision_conflict`, read again and ask for a fresh yes. For `objective_support_unavailable` or
    `objective_support_not_allowed`, relay the message and ask which link they want.
-8. **On return**, compare the person's evidence with the criteria and `progress`, separate what happened from what is
+10. **On return**, compare the person's evidence with the criteria and `progress`, separate what happened from what is
    unknown, and propose the next step. A check-in belongs in /orgsync:review, which saves it only with one to three
    next-week priorities; help from a teammate in /orgsync:request.
 

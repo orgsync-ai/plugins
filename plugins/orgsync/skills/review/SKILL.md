@@ -35,18 +35,20 @@ pronoun guessed from their name. Each step is a short question or a few short li
    (follow every `nextCursor`), and `list` with `what: "reviews"` and `view: "mine"` for their previous review. When
    Kanban is enabled, also `list` with `what: "flow"` and their `personId`. For an Owner, also page
    `list` with `what: "reviews"` and `view: "team"`, grouping members' check-ins by each check-in's own `supports` and
-   `supportsContext`, with an unlinked group, each under its author.
+   `supportsContext`, with an unlinked group, each under its author. Also `list` with `what: "plan"` (skip it on
+   `plan_unavailable`): the review is the week's re-plan, so goals off plan come first.
 2. **Previous priorities**, with the previous review's date; after a gap, call them the previous review's priorities.
    With no goals, offer a priorities-only review or /orgsync:goals.
 3. **Contributions.** Open selected requests and their exact submission before weighing them, and keep the
    contributor, criteria, evidence, limitations and reviewer. Select up to 20 as `contributions` by
    `collaborationId`, `revision` and optional `submissionRevision`. Accepted work does not prove a goal moved.
-4. **Check-ins**, up to 20, on goals assigned to this person (Owners and Decision approvers may also check in on
-   unassigned company goals; never on someone else's goal). For each: on track, at risk or off track; what was done;
-   and what moved the result, each within 500 characters, agreed with the person rather than cut. Use the current
-   `objectiveRevision`. Flag a goal whose `staleDays` is 7 or more. For each measurable key result, ask for its current
-   number and record it in `keyResultValues` by `keyResultId` and `value`, naming the evidence; an unknown number stays
-   unrecorded. Include goal updates noted from meetings this week.
+4. **Check-ins**, up to 20, on goals assigned to this person, those off plan first with their `offPlan` facts in
+   words (Owners and Decision approvers may also check in on unassigned company goals; never on someone else's goal).
+   For each: on track, at risk or off track; what was done; and what moved the result, each within 500 characters,
+   agreed with the person rather than cut. Use the current `objectiveRevision`. Flag a goal whose `staleDays` is 7 or
+   more. For each measurable key result, ask for its current number and record it in `keyResultValues` by
+   `keyResultId` and `value`, naming the evidence; an unknown number stays unrecorded. Include goal updates noted
+   from meetings this week.
 5. **Decisions to share.** Ask which of this week's decisions to include, check for ones they replace, and save each
    with save-only `submitDraft` as [sharing](../orgsync/references/sharing.md) describes. Share none before the review's
    confirmation. A changed practice is a suggested fix to its source instead.

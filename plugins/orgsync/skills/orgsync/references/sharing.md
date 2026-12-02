@@ -25,6 +25,16 @@ approver makes it an accepted decision. Each publication uses company credit onc
   `scopeManagerPersonId`, a person, never an AI employee. Scope decides whose AI apps see it first, never who may read
   it. To share a narrower procedure wider, the person's yes makes a new draft at the wider scope with `promotedFrom`
   naming the narrower `sourceId`; it is reviewed afresh, and nothing is promoted by itself.
+- **Spec.** A spec describes what to build or deliver, such as a product spec or a plan, in versions. When the person
+  wants one shared, set `classification: "spec"` (an `area` is optional) and, in `restsOn`, the company sources it rests
+  on, each `sourceId` at the current `revision` that free `list` or `readSource` shows. It is shared and reviewed like any
+  draft, and only a person publishes it, after reading it; an AI employee's spec waits for its responsible human to open
+  and approve it on its own. A later version is a correction (`proposeCorrection`), which keeps what it rests on as it was, so a
+  moved source stays flagged. When the person has checked the spec against the sources that moved, an Owner or Decision
+  approver's own correction may set `repinRestsOn` with `decision: "accept"`: the confirmation lists each source it
+  moves to its current revision, and their yes covers exactly those. A spec is never a lesson, so leave `learnedFrom` out. On `specs_unavailable`, share it as an ordinary
+  draft without `classification` or `restsOn`; on `spec_rests_on_unavailable`, read the sources again and use their
+  current revisions.
 - **Private-looking material.** Set `privacyConcern` to `private_page`, `direct_message`, `personal_information` or
   `other_private_material` when it fits; otherwise `not_flagged`, which never means checked as safe.
 

@@ -6,6 +6,9 @@ sources) and `list` with `what: "decisions"` (`view: "mine"` for their own), the
 
 - **Something is wrong.** `report` with `kind: "problem"`, the source, its revision, one `issueType` (`incorrect`, `outdated`,
   `missing_context` or `other`) and the person's note as `detail`. It changes nothing and needs no confirmation.
+- **Which procedures are used** (Owners, Decision approvers, and a branch's manager for its team or department ways of
+  working). Each `list` `ways_of_working` entry they may review carries `usage`: opens and uses over the last
+  `windowDays`, never who. Use it to suggest promoting, rewriting or retiring one; changing it is still a share or a fix.
 - **Better text.** Show the exact replacement summary, excerpts and reason, add in a few words that approvers see it
   under the person's name, and ask for a yes. Then `proposeCorrection` with `baseRevision` set to the revision
   you read. Keep `area` and `classification` unless the person deliberately changes them, and show any change. Omit

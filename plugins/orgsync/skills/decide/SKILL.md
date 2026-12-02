@@ -69,6 +69,15 @@ captured item rather than saving it again ([captured items](../orgsync/reference
 That message is the draft's line and one question, and the result after the yes is one line, as
 [In conversation](../orgsync/SKILL.md#in-conversation) limits them.
 
+## Decide once for an AI employee
+
+When the person answers the same kind of routine request from their AI employee again and again, and asks not to be
+asked each time, offer a standing rule: it approves that kind under their name within caps, and a random sample still
+asks them. Follow [standing rules](../orgsync/references/ai-employees.md#standing-rules): call `employees` with
+`operation: "rule"` and `ruleOperation: "create"` only after they ask, leave `confirmationHash` out, and let OrgSync's
+prompt take their answer; a yes in chat never sets one. Never suggest one for goals, corrections, terms changes or
+anything flagged, and say plainly that today a rule agrees only to requests from the responsible human or reporting line.
+
 ## A hire request
 
 An AI manager that wants a report asks its responsible human, who decides in OrgSync's prompt or on the web, never by a

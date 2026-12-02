@@ -44,7 +44,8 @@ const metadata = (d: RecordValue) => {
   const area = d.area === undefined || d.area === null ? null : string(d.area);
   if (area !== null && !HELP_AREAS.includes(area as typeof HELP_AREAS[number])) invalid();
   const classification = d.classification === undefined || d.classification === null ? null : string(d.classification);
-  if (classification !== null && classification !== "way_of_working") invalid();
+  // D-226 item 8: a spec is a source too; its area is optional.
+  if (classification !== null && classification !== "way_of_working" && classification !== "spec") invalid();
   return { area, classification };
 };
 const supportContext = (value: unknown): OrgSyncSupportContext | null => {
@@ -53,6 +54,7 @@ const supportContext = (value: unknown): OrgSyncSupportContext | null => {
   if (state !== "active" && state !== "completed" && state !== "dropped") return invalid();
   return { objectiveId: string(target.objectiveId), title: string(target.title), revision: revision(target.revision), status: state, linkedRevision: revision(target.linkedRevision) };
 };
+// D-226 item 6: a company goal may support a company goal of a longer horizon (the plan), so either scope may name one.
 const supportDetails = (target: OrgSyncSupportContext | null | undefined): string[] => target ? [
   `Supports company goal: ${target.title}`, `Target revision ${target.revision}; linked at revision ${target.linkedRevision}`, `Target status: ${target.status}`,
   ...(target.revision !== target.linkedRevision ? ["Company goal changed. Review the link with the person."] : []),
@@ -68,7 +70,7 @@ const decisionFacts = (d: RecordValue, practice = false): string[] => {
   if (practice && inArea === 0) invalid();
   return [statusWords(current), `${current === "accepted_decision" ? "Accepted" : "Status set"} by ${by.label}`, `Published ${date(d.publishedAt)}`,
     ...(effective ? [`Effective ${effective}`] : []), ...(usable ? [] : ["Not current guidance"]), `Processing ${processing}`,
-    ...(area ? [`Area: ${area.replace(/_/g, " ")}`] : []), ...(classification ? ["Way of working"] : []),
+    ...(area ? [`Area: ${area.replace(/_/g, " ")}`] : []), ...(classification === "way_of_working" ? ["Way of working"] : classification === "spec" ? ["Spec"] : []),
     ...(inArea !== null ? [`${inArea} accepted ${inArea === 1 ? "practice" : "practices"} in this area`, ...(inArea > 1 ? ["Compare directions before resolving any conflict."] : [])] : [])];
 };
 const statuses = ["reported_information", "accepted_decision", "disputed", "superseded", "withdrawn"] as const;
@@ -216,13 +218,12 @@ export function parsePicture(value: unknown): OrgSyncPicture | null {
       counts.push({label: "Your focus", count: focus.count, truncated: focus.truncated});
       for (const raw of focus.items) {
         const goal = record(raw), scope = string(goal.scope), horizon = string(goal.horizon), dueOn = string(goal.dueOn);
-        if (!["company", "person"].includes(scope) || !["day", "week", "month", "quarter", "custom"].includes(horizon) ||
+        if (!["company", "person"].includes(scope) || !["day", "week", "month", "quarter", "year", "custom"].includes(horizon) ||
           !/^\d{4}-\d{2}-\d{2}$/.test(dueOn) || !Number.isFinite(Date.parse(dueOn)) || new Date(dueOn).toISOString().slice(0,10) !== dueOn) invalid();
         const owner = goal.owner === null ? null : record(goal.owner);
         if (scope === "person" && owner === null) invalid();
         if (owner) {person(owner); boolean(owner.active);}
         const target = goal.supportsContext === undefined ? undefined : supportContext(goal.supportsContext);
-        if (scope !== "person" && target) invalid();
         add(`objective:${string(goal.objectiveId)}:${revision(goal.revision)}`, "focus", string(goal.title),
           [`${scope} objective`, `Horizon ${horizon}`, `Due ${dueOn}`, owner ? `Responsible: ${person(owner).label}${owner.active ? "" : " (inactive membership)"}` : "Unassigned", ...supportDetails(target)], target);
       }
@@ -252,6 +253,12 @@ export function parsePicture(value: unknown): OrgSyncPicture | null {
           ...(reasons.includes("closes_at_reminder") ? ["Closes itself at its reminder"] : []),
           ...(reasons.includes("link_unavailable") ? ["A linked record is no longer available"] : [])]);
       }
+    }
+    // D-226 item 6: what is off plan in the plan the person sees, counts only, while the plan is on for their company.
+    if (p.offPlan !== undefined) {
+      const off = record(p.offPlan);
+      for (const [key, label] of [["overdue", "Goals overdue"], ["atRisk", "Goals at risk"], ["blocked", "Work orders blocked"], ["overBudget", "Work orders at their budget"],
+        ["waitingOnYou", "Plan work waiting on you"], ["stalled", "Goals stalled"]] as const) counts.push({ label, count: number(off[key]), truncated: false });
     }
     if (p.collaboration !== undefined) {
       const collaboration = record(p.collaboration), totals = record(collaboration.counts), requests = array(collaboration.requests);

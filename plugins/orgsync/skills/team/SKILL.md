@@ -35,16 +35,24 @@ replace each one with the name or "they".
 
 1. **Read**, all free, narrowed to the team's `tagId` or the person's `personId` when given, following `nextCursor` up
    to three pages and saying when more remain:
+   - `list` with `what: "plan"` first (`view` `off_plan`, the default; `teamOf` a manager's `personId` for their team):
+     the goals off plan, each with its `offPlan` facts, and `counts` by goal, team and kind of work (skip it on
+     `plan_unavailable`);
    - `list` with `what: "objectives"`: active goals with `progress`, key-result values and `staleDays`;
    - `list` with `what: "reviews"` and `view: "team"`: latest reviews, and who has none; AI employees come after the
      people, labelled "(AI employee)";
    - `list` with `what: "employees"` and `view: "company"`: the AI employees, each with its `state`, `responsible`
      human and `lastSeenAt`;
+   - for a one-on-one with an AI employee, or when asked what one did, `list` with `what: "activity"` and its
+     `personId`: its latest acts with the reason it gave and its `authority` (skip it when unavailable);
    - `list` with `what: "requests"`, and `what: "flow"` when Kanban is enabled. For an AI manager's team, set `teamOf` to
      its `personId` (it and everyone below it);
    - `readPicture`: `coverage` and, for approvers, what waits for them.
 2. **Write the view**, facts only, in short lines as [In conversation](../orgsync/SKILL.md#in-conversation) limits
    it: one line per item, a few lines per section, empty sections left out, no preamble or closing recap:
+   - **Off plan**, first: each goal off plan with its facts in words (overdue, at risk, blocked, over budget, waiting on
+     you, stalled), and the counts by team or kind of work. The rest of the plan only when asked (`view: "all"`). A
+     `forecast` is quoted only as returned, with how many finished work orders it rests on; never estimate one.
    - **Goals:** at risk or off track by the latest check-in, unreported for a week or more, and key-result progress.
    - **Work:** blocked, overdue, waiting for agreement, and anyone over the work-in-progress limit.
    - **Check-ins:** which people reviewed this week and which have not.
@@ -65,5 +73,6 @@ replace each one with the name or "they".
    /orgsync:request, act on approvals as [managing sources](../orgsync/references/sources.md) describes, or bring the
    company in with /orgsync:import. When the person is an AI employee's responsible human, leave judging its unjudged
    check-in to them: ask "Want to judge Scout's check-in?", never "I can judge…", since the verdict and reason are
-   theirs. Offer to pause it the same way, saying that the AI employees below it pause too. Follow [AI employees](../orgsync/references/ai-employees.md), and act only
+   theirs. Offer to pause it the same way, saying that the AI employees below it pause too; an Owner who wants them all
+   stopped can pause every one at once (`pause_all`). Follow [AI employees](../orgsync/references/ai-employees.md), and act only
    when the person asks.
