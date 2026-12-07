@@ -31,8 +31,8 @@ Help the person ask or assign a colleague, or act on a request, through OrgSync.
 Refer to colleagues by name or as "they", never with a pronoun guessed from their name: never "she", "he", "her",
 "his" or "him". Before answering, reread every line for those words and replace each one with the name or "they".
 
-Follow [requests between people](../orgsync/references/collaboration.md) for the record's rules and the ground rules'
-confirmation for every write. Keep what you say to the request itself, as
+Follow [requests between people](../orgsync/references/collaboration.md) for the record's rules and the confirmation in
+[Records and consent](../orgsync/SKILL.md#records-and-consent) for every write. Keep what you say to the request itself, as
 [In conversation](../orgsync/SKILL.md#in-conversation) limits it.
 
 **New request**
@@ -49,8 +49,8 @@ instead?" Say it once, and nothing else about why. Work goes as `kind: "contribu
 when one fits.
 
 1. Read free: `status`, `list` with `what: "inbox"`, and `list` with `what: "frameworks"`, `view: "guidance"`
-   and `pillars: ["project_management"]` for Kanban and the active tags. Find the recipient and a reviewer by
-   `personId` as the reference describes; ask when a name is unclear. The recipient can be an AI employee, found with
+   and `pillars: ["project_management"]` for Kanban and the active tags. Find the recipient and a reviewer in free
+   `list` with `what: "members"`, by `personId`; ask when a name is unclear. The recipient can be an AI employee, found with
    `list`, `what: "employees"` and `view: "company"`; its reviewer is always a person. Before the confirmation, add one
    short line on what it cannot do that matters for this request, from
    [AI employees](../orgsync/references/ai-employees.md#requests-to-an-ai-employee). An AI employee with reports may

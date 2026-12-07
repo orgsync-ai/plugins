@@ -2,7 +2,7 @@ export type OrgSyncLook = { asOf: string; factsHash: string; boundaryEventIds: s
 export type OrgSyncPerson = { personId: string; label: string };
 export type OrgSyncStatus = "reported_information" | "accepted_decision" | "disputed" | "superseded" | "withdrawn";
 export type OrgSyncSupportContext = { objectiveId: string; title: string; revision: number; status: "active" | "completed" | "dropped"; linkedRevision: number };
-export type OrgSyncItem = { id: string; section: "needs" | "todos" | "changed" | "decisions" | "practices" | "focus" | "collaboration" | "frameworks" | "business" | "role"; title: string; details: string[]; supportsContext?: OrgSyncSupportContext | null };
+export type OrgSyncItem = { id: string; section: "attention" | "needs" | "todos" | "changed" | "decisions" | "practices" | "focus" | "collaboration" | "frameworks" | "business" | "role"; title: string; details: string[]; supportsContext?: OrgSyncSupportContext | null };
 export type OrgSyncChange = { eventId: string; at: string; line: string };
 export type OrgSyncSource = { sourceId: string; revision: number; title: string; knowledgeStatus: OrgSyncStatus; acceptedBy: string | null };
 /** D-195: the person's own capture state and queue counts from the picture; absent from a server without capture, never "off". */

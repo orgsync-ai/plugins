@@ -51,6 +51,17 @@ The confirmation numbers the replacements in `offeredReplacements`: list each by
 repeat with the key and the kept numbers as `replaceSelection` (`[]` for none). Anyone else's `replaces` is a
 suggestion an approver applies.
 
+**OrgSync's conflict check.** A preview may carry `conflictCheck`: current decisions its AI check judged the new text
+`conflicts` with, `supersedes` or repeats (`duplicate`), or, when `status` is `deterministic_only`, the closest by
+wording under OrgSync's own note. Show each line with its `verdict` and `note`, and say once, in the `notice`'s words,
+that it is OrgSync's AI check and may be wrong. Each is also an
+`offeredReplacements` entry with `origin` `check`, never ticked. Ask which to replace (`replaceSelection`) and which
+`conflicts` to flag for an Owner or Decision approver to look at (`flagConflicts`), by `n`, in the one question that asks
+for the yes to share ("Share it, and for the conflict: replace it, flag it for an Owner or Decision approver, or leave
+it alone?"; never a second question): a plain yes replaces and flags nothing, and an offer is one or the other. Pass both with the key and `confirmationHash` on the confirming call,
+whether it is a `shareDrafts` entry, `decide` or `proposeCorrection` with `decision: "accept"`; in OrgSync's own prompt
+the person ticks them there, so pass neither. On `conflict_check_changed`, show the new check and ask again.
+
 ## Share one or several
 
 1. Call `submitDraft` for each draft. Each saves privately and asks nothing; keep its `draftId`, `revision` and
@@ -61,7 +72,7 @@ suggestion an approver applies.
    that asks for the yes, show each draft as one numbered line, as [In conversation](../SKILL.md#in-conversation)
    limits it: its title and summary, then area, way-of-working mark, tags by label, any privacy mark and the decision
    it extends in a few words, with who sees it (everyone at the company) said once. End with one question ("Share
-   all, or drop which numbers?"). On a yes, repeat the same drafts with the returned `idempotencyKey`, as the ground
+   all, or drop which numbers?"), with any conflict-check lines under their draft. On a yes, repeat the same drafts with the returned `idempotencyKey`, as the ground
    rules describe. A drop or change makes a new preview for what remains: edit the draft with `submitDraft` and call
    `shareDrafts` again.
 3. When the person said yes to your offer to share, that yes was to the offer, not the text: go straight to the

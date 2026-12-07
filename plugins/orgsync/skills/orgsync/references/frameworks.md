@@ -20,3 +20,14 @@ is the configuration), and show the exact before and after.
 
 Enabling a reference creates no goal, meeting, assignment or scheduled run, and disabling one keeps existing work and
 approved practices.
+
+## Ways of working
+
+A practice is adopted only when it is a current, ready, accepted source with `classification: "way_of_working"` and an
+`area`. Follow one as guidance: it never overrides an accepted decision, a permission or a confirmation, and a team's
+procedure only adds detail to a wider one. Once the task followed one, call `report` once with `kind: "practice_use"`
+and its `sourceId`, never with content; skip it when you only read it. Its reviewers see these counts as `usage` on the
+list, never who used it. `acceptedInAreaCount` above one, or a procedure that contradicts a wider one or a decision, is
+a conflict: show both for a person to resolve, never pick a winner. When a procedure would help beyond its team, you may
+suggest once sharing it wider ([sharing](sharing.md)); never do it unasked.
+

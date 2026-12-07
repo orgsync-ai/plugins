@@ -1,5 +1,5 @@
 import { test, expect } from "claude-code/testing";
-import { AS_OF, BEFORE, changed, collaborationFixture, employeeApprovalFixture, employeeAttentionFixture, frameworkConfigFixture, frameworkSummaryFixture, legacyFrameworkConfigFixture, jsonWire, PERSON, pictureFixture, pillarInstructionsFixture, practiceFixture, supportContextFixture, SOURCE, sourceFixture, todosFixture, wire } from "./fixtures.js";
+import { AS_OF, BEFORE, attentionFixture, changed, collaborationFixture, employeeApprovalFixture, employeeAttentionFixture, frameworkConfigFixture, frameworkSummaryFixture, legacyFrameworkConfigFixture, jsonWire, PERSON, pictureFixture, pillarInstructionsFixture, practiceFixture, supportContextFixture, SOURCE, sourceFixture, todosFixture, wire } from "./fixtures.js";
 import { decisionLine, lookKey, mapTools, parsePicture, parseSources, readable, refusalStopsReads } from "./picture.js";
 
 test("date display replaces ISO times without changing other plain facts", () => {
@@ -389,4 +389,22 @@ test("standing decisions in any ordering the server may send are read in the ord
   // The order is presentation only: the standing facts stay the same whichever value is sent.
   expect(new Set(parsed.map(picture => picture?.standingHash)).size).toBe(1);
   for (const ordering of ["relevance", "", null, undefined, 1]) expect(sections(ordering)).toBe(null);
+});
+
+test("OrgSync's attention items (D-228) become the first section, in the order the skills give them, and an older server's absence reads as before", () => {
+  const parsed = parsePicture(wire({ ...pictureFixture(), attention: attentionFixture() }))!;
+  expect(parsed.items.filter(i => i.section === "attention").map(i => i.id)).toEqual(["attention:blocking:request-a", "attention:goal:goal-q", "attention:ready:request_done:request-b"]);
+  expect(parsed.items.find(i => i.id === "attention:blocking:request-a")).toMatchObject({ title: "Refund FAQ review", details: ["Priya has waited on you since 2026-10-08T12:00:00.000Z"] });
+  expect(parsed.items.find(i => i.id === "attention:goal:goal-q")?.details).toEqual(["Your own check-in marked it at risk", "Due 2026-12-31"]);
+  // No hours or day counts reach a detail, so the same item does not change the standing facts from one day to the next.
+  const later = { ...attentionFixture(), blockingOthers: [{ ...attentionFixture().blockingOthers[0]!, hours: 96 }], goalsAtRisk: [{ ...attentionFixture().goalsAtRisk[0]!, staleDays: 22 }] };
+  expect(parsePicture(wire({ ...pictureFixture(), attention: later }))?.standingHash).toBe(parsed.standingHash);
+  expect(parsed.standingHash).not.toBe(parsePicture(wire(pictureFixture()))?.standingHash);
+  expect(parsePicture(wire(pictureFixture()))?.items.some(i => i.section === "attention")).toBe(false);
+  const empty = parsePicture(wire({ ...pictureFixture(), attention: { goalsAtRisk: [], blockingOthers: [], readyForYou: [] } }));
+  expect(empty?.items.some(i => i.section === "attention")).toBe(false);
+  for (const bad of [{ ...attentionFixture(), blockingOthers: [{ ...attentionFixture().blockingOthers[0]!, hours: 3 }] },
+    { ...attentionFixture(), goalsAtRisk: [{ ...attentionFixture().goalsAtRisk[0]!, reason: "unknown" }] },
+    { ...attentionFixture(), readyForYou: [{ ...attentionFixture().readyForYou[0]!, kind: "unknown" }] }, "text", null])
+    expect(parsePicture(wire({ ...pictureFixture(), attention: bad }))).toBe(null);
 });

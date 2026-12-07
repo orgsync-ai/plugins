@@ -1,5 +1,5 @@
 {
-  "description": "OrgSync steering (B1) and capture (B2). Steering matches prompts, replies and written text with the company's decision titles on this computer and adds at most one factual line. Capture links the session's transcript into a private folder at PreCompact and SessionEnd and starts a background worker that proposes items for the person's private queue; nothing is captured off the record. Every hook but the courier's check exits at once inside a capture worker's own run.",
+  "description": "OrgSync steering (B1) and capture (B2). Steering matches prompts, replies and written text with the company's decision titles on this computer and adds at most one factual line; at a new session it also reminds the model of the person's brief choice (it reads the free readPicture itself: no hook calls OrgSync). Capture links the session's transcript into a private folder at PreCompact and SessionEnd and starts a background worker that proposes items for the person's private queue; nothing is captured off the record. Every hook but the courier's check exits at once inside a capture worker's own run.",
   "hooks": {
     "SessionStart": [
       {

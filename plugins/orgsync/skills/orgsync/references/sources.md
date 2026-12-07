@@ -2,7 +2,7 @@
 
 Act only when the person asks. Find the source free with `readPicture` (its review section lists recently shared
 sources) and `list` with `what: "decisions"` (`view: "mine"` for their own), then call `readSource` for its current
-`revision` and `knowledgeStatus`. A source's web page is read-only; these tools are the only way to change it.
+`revision` and `knowledgeStatus`. Change a source only with these tools, always on the person's own approval.
 
 - **Something is wrong.** `report` with `kind: "problem"`, the source, its revision, one `issueType` (`incorrect`, `outdated`,
   `missing_context` or `other`) and the person's note as `detail`. It changes nothing and needs no confirmation.
@@ -29,7 +29,9 @@ sources) and `list` with `what: "decisions"` (`view: "mine"` for their own), the
   connection, repeat the call with the `confirmationHash` and `replaceSelection`: the numbers they keep, or `[]` for
   none. OrgSync refuses a chat yes without `replaceSelection` while it offers a member's suggestion
   (`replacement_selection_required`); ask, then repeat. A member's suggestion is offered once, when its source is
-  accepted.
+  accepted. A `conflictCheck` on the confirmation lists decisions that may conflict with it: show them, and pass the
+  `n` of any the person asks to flag as `flagConflicts`; a plain yes flags nothing
+  ([conflict check](sharing.md#check-for-a-decision-it-replaces)).
 - **Correct directly** (Owners and Decision approvers). One confirmation: `proposeCorrection` with their text,
   `decision: "accept"`, any new `title` and `replaces`. On a chat connection it returns a `correctSource` confirmation;
   show it, and after their yes repeat the call with its `confirmationHash`.
@@ -77,3 +79,14 @@ Owners and Decision approvers, when they ask.
   decides to.
 - **Accepting a shared source.** A colleague's newly shared source is reported information until an approver accepts
   it with `decide` (`operation: "status"`).
+
+## Specs
+
+Free `list` with `what: "specs"` lists the company's current specs (what to build or deliver, in versions), each with
+`restsOnFlagged` when sources it rests on moved since. Open one with free `readSource`: its `revisions` are its
+versions, and `restsOn` names each source it rests on with a `flag` when that source changed. Tell the person which
+moved before relying on it, and offer to draft the new version with them as a correction (`proposeCorrection` on the
+spec): the person you are helping can propose it, so offer that rather than sending them to someone else; never build on
+the moved source or re-pin the spec yourself. Only a correction that sets `repinRestsOn` moves the spec onto those
+sources' current revisions. To work from a spec, name it in a work order's `sourceReferences` at its current revision.
+To write one, follow [sharing](sharing.md).

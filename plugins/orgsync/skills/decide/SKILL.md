@@ -28,9 +28,14 @@ argument-hint: "[the decision to make, or what to share]"
 
 The person is making this decision, or wants to share it: $ARGUMENTS
 
-When they have already decided and only want it shared, go straight to
-[Sharing from this conversation](#sharing-from-this-conversation). When it is an AI manager's hire request, go to
-[A hire request](#a-hire-request).
+When they ask to put a decision to a colleague or their manager ("ask my manager to decide…"), that is a request: load
+/orgsync:request instead of this skill.
+
+**When they say they already decided it ("we decided X, share it") they want it shared, not a brief:** skip steps 1 to 5
+below, write no "Already decided" or "Options" lines, and ask no question first. Go straight to
+[Sharing from this conversation](#sharing-from-this-conversation): save the draft with `submitDraft`, call
+`shareDrafts`, and show its preview with any conflict check in one message that asks once. When it is an AI manager's
+hire request, go to [A hire request](#a-hire-request).
 
 Lay out what the company knows; the person decides. Refer to colleagues by name or as "they", never with a pronoun guessed from their name: never "she", "he", "her",
 "his" or "him". Before answering, reread every line for those words and replace each one with the name or "they".
@@ -55,6 +60,10 @@ Lay out what the company knows; the person decides. Refer to colleagues by name 
    - **An Owner or Decision approver** can share it as a company decision at once, with `accept` set on its
      `shareDrafts` entry and any decisions it supersedes in `replaces`, under the same yes
      ([sharing](../orgsync/references/sharing.md)).
+   - If the preview shows OrgSync's conflict check, show its lines, say once that it is OrgSync's AI check and may be
+     wrong, and in the same question as the yes to share let them replace, flag for an Owner or Decision approver, or
+     leave alone each decision by number; a plain yes does neither
+     ([sharing](../orgsync/references/sharing.md#check-for-a-decision-it-replaces)).
    - **A Member** shares it as reported information; then offer to ask the right Owner or Decision approver to decide,
      as a decision request that names the shared source (/orgsync:request).
    On a no, leave it in this conversation.
@@ -62,8 +71,9 @@ Lay out what the company knows; the person decides. Refer to colleagues by name 
 ## Sharing from this conversation
 
 Follow [sharing with the company](../orgsync/references/sharing.md): check for a decision it replaces, write the draft,
-save it privately with `submitDraft`, call `shareDrafts`, and show the draft with any area and tags you suggest and the
-confirmation in one message that asks once. If it updates an existing source, suggest the text as a fix to that source
+save it privately with `submitDraft` (always the first write, before any question), call `shareDrafts`, and show the draft
+with any area and tags you suggest, the confirmation and any conflict-check lines (replace, flag or leave alone, by
+number) in one message that asks once, with the yes to share in the same question. If it updates an existing source, suggest the text as a fix to that source
 instead. A decline keeps the draft private. When capture already saved this decision in this conversation, share that
 captured item rather than saving it again ([captured items](../orgsync/references/sharing.md#captured-items)).
 

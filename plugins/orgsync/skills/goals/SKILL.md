@@ -92,7 +92,7 @@ Help the person set or revisit goals. Start with what they asked: $ARGUMENTS
    - replace: `operation: "replace"`, the listed revision and every editable field (also for a link-only change);
    - complete or drop: the current revision and no other fields, only when the person judges the result. These are
      final; a new goal gets a new objective.
-   Confirm as the ground rules describe: one preview line per goal, with before → after only for fields that change,
+   Confirm as [Records and consent](../orgsync/SKILL.md#records-and-consent) describes: one preview line per goal, with before → after only for fields that change,
    links included. After `confirmation_changed` or
    `objective_revision_conflict`, read again and ask for a fresh yes. For `objective_support_unavailable` or
    `objective_support_not_allowed`, relay the message and ask which link they want.

@@ -43,12 +43,24 @@ Keep the reply to the brief, the list and short lines below it, as
    waits on them: `only_you` items first, then `you_or_another`. Use that order for the requests, AI employee approval
    requests, suggested fixes and problem reports on the list below, instead of ranking those yourself. When it is
    refused or unavailable, rank as below; never say nothing waits because the queue is missing.
+   When the picture has `attention`, those items lead the list, as step 2 says.
+   Also call free `list` with `what: "chats"` and `view: "unread"` once, and skip it when unavailable.
 2. **Your list today.** Start with one numbered list of at most seven things for them to do, built only from these
    facts. When they ask what needs them and also ask you to act on some of it, still give the whole list first, then
    that action below it, as step 6 describes:
+   - **attention first**, when the picture has `attention`: what OrgSync's rules over its records flagged for them, no
+     model judged it. Its items open the list, one line each with the reason in a few words, in this order:
+     `blockingOthers` (someone has waited on them 48 hours or more: "Sam has waited on your answer for 3 days"),
+     `goalsAtRisk` (`reason` `check_in`: they marked it at risk; `behind`: key results trail the calendar;
+     `no_check_in`: no check-in for `staleDays` days and the date is near), then `readyForYou` (a request they sent came
+     back, or an approver decided their suggested fix). Say what the records show, never why or whose fault. An item also
+     on the queue appears once, here; the rest follow in the queue's order. An absent `attention` means this server does
+     not send it; empty groups need no line;
    - requests waiting on them: to answer, agree, acknowledge, submit or review;
    - direction changes they are asked to acknowledge (`directionChanges` items with `yourStatus` `pending`), one
      factual line each: the decision's title and that they are asked to acknowledge it;
+   - unread chats (`talk_chats` with `unread` above 0): one line for all of them, how many and who wrote last, never
+     what they say or ask; read one with /orgsync:chat only when they ask;
    - queue items with `kind` `record_thread`: one line each, the goal's or work order's title and that someone wrote to
      them there; read it with `talk`, `operation: "read"` and the item's `subjectId` as `threadId` only when they ask;
    - for Owners and Decision approvers, suggested fixes and problem reports waiting for them, and newly shared
@@ -63,18 +75,20 @@ Keep the reply to the brief, the list and short lines below it, as
    - their own priorities for this week from `yourPriorities`, in their order;
    - each item in `needsYou.stewardDigest.items`, at most three: OrgSync's Brain steward suggests a record may need them.
 
-   Rank them in this order: someone is waiting on them, an AI employee's approval request, a direction change to
-   acknowledge and a newly shared source they can accept included; then an AI employee that needs them; then the
-   steward's items, in their order; then what is due or deleted soonest, due and overdue
+   Rank them in this order: attention items, then someone is waiting on them, an AI employee's approval request, a direction change to
+   acknowledge and a newly shared source they can accept included; then unread chats; then an AI employee that needs
+   them; then the steward's items, in their order; then what is due or deleted soonest, due and overdue
    to-dos included; then work for a company goal; then their weekly priorities; then the rest, with open to-dos that
    have no date last (the picture leaves them out: read them with free `list`, `what: "todos"`, only when the list has
-   room). A to-do, draft or goal never ranks above something a person waits on. Give each line its reason in a few
+   room). Every item a person or an AI employee waits on on the list (a suggested fix, a problem report, a newly shared source, an
+   approval request) comes before every to-do, draft and goal, however soon the to-do is due. Give each line its reason in a few
    words ("Sam is waiting for your answer since Tuesday", "Scout (AI employee) asks to share a draft; expires
    Thursday", "Atlas (AI employee) stopped; last seen yesterday", "deleted Friday if not shared", "your to-do, due
    today at 10:00", "your to-do, overdue by 3 days", "your priority this week", "no check-in since 3 October"). Say
    how long an overdue to-do is overdue from `overdueDays`; `rolledOver` counts the times a repeat passed unfinished,
    and `closes_at_reminder` means a follow-up that closes itself if what it waits on moves. Never rank by guessing
-   importance from titles. Say how many more items are below the list, naming any that no section below shows.
+   importance from titles. Say how many more items are below the list, naming any that no section below shows. The first weekly priority keeps a
+   place on the list: when the list is full, the lowest-ranked other item moves below it instead.
    If `yourPriorities` is null, say they have no weekly review from the last two weeks and offer /orgsync:review; if
    it is absent, say priorities are unavailable here. If `yourTodos` is absent, say to-dos are unavailable
    on this connection, never that there are none. Priorities change only in /orgsync:review, and reading the list
@@ -107,7 +121,8 @@ Keep the reply to the brief, the list and short lines below it, as
    from `yourRole`, and references from `frameworkSummary`: enabled reference titles and custom-pillar availability,
    or `frameworkConfig` if present on an older server. If both fields are absent, say reference guidance is
    unavailable, not disabled or empty. `list` returns more of each.
-4. Above the list, write a brief of one or two sentences, each stating only what an item below says and naming it.
+4. Above the list, write a brief of one or two sentences, each stating only what an item below says and naming it. When
+   `attention` has items, the first sentence names its first one.
 5. When something is left out, say so in one line: `window.sinceClamped` means OrgSync looked back only 30 days; a
    `truncated` group on the list or under it has more, so give its total ("10 of 32 approval requests shown"; for
    `yourTodos`, `due` plus `overdue`), which `list` returns; a null `pendingDrafts` means this connection cannot list
@@ -124,7 +139,7 @@ Keep the reply to the brief, the list and short lines below it, as
      AI employee that needs them, pause it if they want; OrgSync cannot restart or see its computer. Follow
      [AI employees](../orgsync/references/ai-employees.md);
    - their own to-do: complete, snooze, change, hand off or drop, as /orgsync:todo describes;
-   - a direction change: acknowledge it only when they say so, as the core skill's Direction changes describes; never
+   - a direction change: acknowledge it only when they say so, as [direction changes](../orgsync/references/collaboration.md#direction-changes) describe; never
      for them, and reading it acknowledges nothing;
    - a steward finding: offer its `suggestedActions` as numbered choices, each through its own tool and confirmation:
      `mark_disputed` or `still_current` with `decide`, `prepare_replacement` by drafting the text with them and then
@@ -137,7 +152,7 @@ Keep the reply to the brief, the list and short lines below it, as
      result on every current check as `checkResults`. OrgSync's preview lists each item and keeps apart any that changed,
      is flagged or has a check not passed; review those alone with `review`. An item with `flags`, or no `batchGroup`, is
      always reviewed alone. Accepting together needs their explicit yes to that preview, never yours.
-   When they pick several changes, confirm them together as one yes, as the ground rules' one yes per task describes;
+   When they pick several changes, confirm them together as one yes, as [Records and consent](../orgsync/SKILL.md#records-and-consent) describes (one yes per task);
    a to-do change saves on their answer, without a preview, and so does their own `acknowledge` or `start`, `unblock`
    of a blocker they reported, or `link` to where their work lives, made only when they say so, as /orgsync:request describes. Offering an action is not
    their word, and nothing on the list is. Reading, opening the picture and polling acknowledge nothing and agree to

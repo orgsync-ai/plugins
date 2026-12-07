@@ -65,3 +65,10 @@ export function frameworkSummaryFixture() {
   return { revision, protocolVersion, origin, updatedAt, updatedBy,
     enabledFrameworks: frameworks.filter(entry => entry.enabled).map(({ id, title, category, protocolVersion }) => ({ id, title, category, protocolVersion })), customPillars: [] as string[] };
 }
+
+/** D-228: a picture's `attention`, as the server's schema writes it (core's attention.ts chooses each item by rules). */
+export const attentionFixture = () => ({
+  goalsAtRisk: [{ objectiveId: "goal-q", title: "Win ten paying shops", dueOn: "2026-12-31", reason: "check_in", staleDays: 21 }],
+  blockingOthers: [{ requestId: "request-a", title: "Refund FAQ review", waitingPersonId: "person-b", waitingName: "Priya", since: "2026-10-08T12:00:00.000Z", hours: 72 }],
+  readyForYou: [{ kind: "request_done", id: "request-b", title: "Competitor pricing", at: "2026-10-10T12:00:00.000Z" }]
+});

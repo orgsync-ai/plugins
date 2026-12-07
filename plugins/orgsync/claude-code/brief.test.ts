@@ -1,6 +1,6 @@
 import { test, expect } from "claude-code/testing";
-import { parseBrief, PROMPT_VERSION } from "./brief.js";
-import { frameworkConfigFixture, frameworkSummaryFixture, pictureFixture, pillarInstructionsFixture, practiceFixture, supportContextFixture, wire } from "./fixtures.js";
+import { BRIEF_RULES, parseBrief, PROMPT_VERSION } from "./brief.js";
+import { attentionFixture, frameworkConfigFixture, frameworkSummaryFixture, pictureFixture, pillarInstructionsFixture, practiceFixture, supportContextFixture, wire } from "./fixtures.js";
 import { parsePicture } from "./picture.js";
 import { command, world } from "./test-kit.js";
 
@@ -144,4 +144,12 @@ test("the actual brief prompt carries compact current availability and preserves
   });
   await $.session.start({ cwd: "/project", surface: "terminal", isInteractive: true }); await w.activate();
   expect(calls).toBe(1); expect(w.calls.map(call => call.tool)).toEqual(["readPicture"]);
+});
+
+test("a brief may name an attention item by its id, and its rules say attention is OrgSync's own rule-based flag (D-228)", () => {
+  const p = parsePicture(wire({ ...pictureFixture(), attention: attentionFixture() }))!;
+  const sentences = [{ text: "Priya has waited on you for the refund FAQ review.", itemIds: ["attention:blocking:request-a"] }, written[0]!];
+  expect(parseBrief(JSON.stringify({ sentences }), p)).toEqual(sentences);
+  expect(BRIEF_RULES).toContain("Attention items are what OrgSync's rules flagged");
+  expect(BRIEF_RULES).toContain("the first sentence names the first one");
 });

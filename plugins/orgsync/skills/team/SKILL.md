@@ -39,6 +39,8 @@ replace each one with the name or "they".
      the goals off plan, each with its `offPlan` facts, and `counts` by goal, team and kind of work (skip it on
      `plan_unavailable`);
    - `list` with `what: "objectives"`: active goals with `progress`, key-result values and `staleDays`;
+   - `list` with `what: "members"` (`teamOf` a manager's `personId` for their team): who is on it, their titles and
+     managers, and for each AI employee the human who answers for it; never guess a person from a name;
    - `list` with `what: "reviews"` and `view: "team"`: latest reviews, and who has none; AI employees come after the
      people, labelled "(AI employee)";
    - `list` with `what: "employees"` and `view: "company"`: the AI employees, each with its `state`, `responsible`
@@ -48,16 +50,25 @@ replace each one with the name or "they".
      and reason as what the AI employee reports ("Scout reports it collected …"), not as a fact OrgSync checked;
    - `list` with `what: "requests"`, and `what: "flow"` when Kanban is enabled. For an AI manager's team, set `teamOf` to
      its `personId` (it and everyone below it);
-   - `readPicture`: `coverage` and, for approvers, what waits for them.
+   - `readPicture`: its `attention` (the reader's own goals at risk, requests where a teammate has waited on them 48
+     hours or more, and results that came back to them), `coverage` and, for approvers, what waits for them;
+   - `list` with `what: "queue"` and `view: "all"`: OrgSync's own order of what waits on the reader (skip it when
+     refused);
+   - `list` with `what: "chats"` and `view: "unread"`: the reader's unread chats (skip it when unavailable).
 2. **Write the view**, facts only, in short lines as [In conversation](../orgsync/SKILL.md#in-conversation) limits
    it: one line per item, a few lines per section, empty sections left out, no preamble or closing recap:
-   - **Off plan**, first: each goal off plan with its facts in words (overdue, at risk, blocked, over budget, waiting on
+   - **Needs you**, first, when `attention` has items: its lines as /orgsync:today gives them, one each, with the
+     teammate who waits named ("Sam has waited on your answer for 3 days"). They are the reader's own, chosen by
+     OrgSync's rules, never a verdict on anyone. A person named in a one-on-one gets only the lines about them. Add one line for unread
+     chats: how many, and who wrote last, never what they say.
+   - **Off plan**: each goal off plan with its facts in words (overdue, at risk, blocked, over budget, waiting on
      you, stalled), and the counts by team or kind of work. The rest of the plan only when asked (`view: "all"`). A
      `forecast` is quoted only as returned, with how many finished work orders it rests on; never estimate one.
    - **Goals:** at risk or off track by the latest check-in, unreported for a week or more, and key-result progress.
    - **Work:** blocked, overdue, waiting for agreement, and anyone over the work-in-progress limit.
-   - **Check-ins:** which people reviewed this week and which have not.
-   - **Waiting for approval:** suggested fixes, problem reports and newly shared sources.
+   - **Check-ins:** which people reviewed this week and which have not. Name only people here, never an AI employee, not
+     even to say it has no check-in: those are in the AI employees section.
+   - **Waiting for approval:** suggested fixes, problem reports and newly shared sources, in the queue's order.
    - **AI employees**, in their own section after the people: each one's state, responsible human and when it was last
      seen, and its latest weekly check-in as its own report, judged or "not judged yet" from `judgment`, with any
      `aiManagerReviews` shown as its AI manager's review, never a person's judgment. Leave them out of the people's

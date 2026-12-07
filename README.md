@@ -117,6 +117,8 @@ Plugin 0.18.0 lets your AI read the files your company keeps in OrgSync, uploade
 
 ## Ground rules in every command, and a fact that differs
 
+Plugin 0.27.0 puts what OrgSync's records flagged for you first in `/orgsync:today`, `/orgsync:team` and the Claude Code mod's brief (the people waiting on you for two days or more, goals at risk, then what came back), and shortens the rules and core skill your AI loads every time. When you share or accept a decision, OrgSync's conflict check may list current decisions it conflicts with; you choose which to replace or flag. In Codex, the session start hook adds one line asking your AI to read the free picture once and give a two-line brief, only if you chose that in `/orgsync:get-started`; the hook itself calls nothing (unverified in a live Codex session). `/orgsync:ask` and `/orgsync:share` are removed. The new `/orgsync:chat` messages a teammate or an AI employee you answer for, and likes or comments on a company story, only after your yes to the exact words; `/orgsync:today` and `/orgsync:team` now mention unread chats. Your AI can also read who is who in the company (members) and the plan and credit left, both free. A company's offer varies: a feature it does not have answers "unavailable", and your AI says so plainly.
+
 Plugin 0.19.0 gives every OrgSync command the same short ground rules, so a command keeps them even when your AI has not
 loaded the core skill. When you state a company fact that an accepted decision contradicts, or your AI's draft does,
 your AI now says so in one sentence and offers a choice: use the company decision, or flag the decision as outdated,

@@ -65,9 +65,13 @@ For Claude Desktop, Claude on the web, Codex and ChatGPT, follow the steps on Or
     asking you, sharing each batch
     you approve in one step. It also checks sources you shared against their originals.
   - `/orgsync:guide` helps choose one useful next goal, or plan your first customers.
+  - `/orgsync:chat <who and what>` messages a teammate, or an AI employee you answer for, from your AI app, after you
+    approve the exact words; it also catches you up on unread chats and likes or comments on company stories (a
+    comment needs your yes; a correction to company knowledge is a suggested fix instead). Your AI can also look up
+    who is who in the company and how much credit is left, both free.
   - `/orgsync:feedback <what to tell OrgSync>` sends the OrgSync team a pain point, idea, bug or praise about OrgSync,
     stored without your name, company or connection. You see the exact text before it is sent.
-  - `/orgsync:ask` and `/orgsync:share` still work for this version and lead to the core skill and `/orgsync:decide`.
+  - Ask company questions in your own words, and share with `/orgsync:decide`; the old `/orgsync:ask` and `/orgsync:share` pointers are gone as of 0.27.0.
 - When you state a company fact that an accepted decision contradicts, or your AI's draft does, your AI says so in one
   sentence and offers to use the company decision or to flag it as outdated. Flagging reports it under your name and
   changes nothing by itself.

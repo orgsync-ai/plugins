@@ -1,6 +1,6 @@
 import { test, expect } from "claude-code/testing";
 import { band, pane, world } from "./test-kit.js";
-import { AS_OF, BEFORE, changed, todosFixture, wire } from "./fixtures.js";
+import { AS_OF, BEFORE, attentionFixture, changed, todosFixture, wire } from "./fixtures.js";
 
 for (const surface of ["terminal", "desktop"] as const) {
   test(`startup band on ${surface} acknowledges the displayed server watermark`, async ($, on) => {
@@ -68,6 +68,20 @@ for (const surface of ["terminal", "desktop"] as const) {
     expect(await full.find({ type: "Text", text: "Changes cover only the past 30 days." })).toBeDefined();
     expect(await full.find({ type: "Text", text: "Some earlier changes are not shown." })).toBeDefined();
     expect(await full.find({ type: "Text", text: /Expires/ })).toBeDefined();
+    await startup.unmount(); await full.unmount();
+  });
+  test(`the startup band on ${surface} shows the top attention item before the first Needs you item, and the pane lists them first (D-228)`, async ($, on) => {
+    const w = world(on, surface);
+    (w.body as Record<string, unknown>).attention = attentionFixture();
+    await $.session.start({ cwd: "/project", surface, isInteractive: true }); await w.activate();
+    const startup = await $.ui.mount({ plugin: "orgsync", surface, component: "AbovePrompt", props: { ...band, bodyColumns: 80 } });
+    const line = await startup.find({ type: "Text", text: /^\d+\. Refund FAQ review/ });
+    expect(line?.text).toContain("Priya has waited on you since");
+    expect(await startup.find({ type: "Text", text: /^\d+\. Support hours/ })).toBe(undefined);
+    const full = await $.ui.mount({ plugin: "orgsync", surface, component: "Pane", requestId: "orgsync-picture", props: pane });
+    const drawn = JSON.stringify(await full.drawn());
+    expect(drawn.indexOf("Needs your attention")).toBeGreaterThan(-1);
+    expect(drawn.indexOf("Needs your attention")).toBeLessThan(drawn.indexOf("Needs you\""));
     await startup.unmount(); await full.unmount();
   });
   test(`the compact band on ${surface} keeps memory offers and pending changes after dismissal`, async ($, on) => {

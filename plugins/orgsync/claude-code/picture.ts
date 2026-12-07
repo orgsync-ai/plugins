@@ -60,6 +60,8 @@ const supportDetails = (target: OrgSyncSupportContext | null | undefined): strin
   ...(target.revision !== target.linkedRevision ? ["Company goal changed. Review the link with the person."] : []),
   ...(target.status !== "active" ? ["Company goal closed. The person goal remains unchanged."] : [])
 ] : [];
+const ATTENTION_GOAL_WORDS: Record<string, string> = { check_in: "Your own check-in marked it at risk", behind: "Its key results trail the calendar", no_check_in: "No recent check-in and its date is near" };
+const ATTENTION_READY_WORDS: Record<string, string> = { request_done: "A request you sent came back", proposal_decided: "An approver decided your suggested fix" };
 const decisionFacts = (d: RecordValue, practice = false): string[] => {
   const attribution = record(d.knowledgeStatusSet), current = status(d.knowledgeStatus), by = person(attribution.by);
   string(attribution.via); date(attribution.at);
@@ -176,6 +178,30 @@ export function parsePicture(value: unknown): OrgSyncPicture | null {
       add(`employee:${string(employee.personId)}`, "needs", `${string(employee.name)} (AI employee)`, [...reasons.map(reason => EMPLOYEE_REASONS[reason] ?? "Needs your attention"),
         `Responsible: ${person(employee.responsible).label}`, seen ? `Last seen ${seen}` : "Not seen yet", "OrgSync cannot restart or see its computer."]);
     });
+    // D-228 (Proactive Olivia P1): what OrgSync's rules over the person's own records flagged, up to five of each kind. An older
+    // server sends none, and its absence is not a malformed picture. No hours or day counts go into a detail: they change daily,
+    // and a changing detail would reopen the band every session.
+    if (p.attention !== undefined) {
+      const attention = record(p.attention), blocking = array(attention.blockingOthers), goals = array(attention.goalsAtRisk), ready = array(attention.readyForYou);
+      if (blocking.length > 5 || goals.length > 5 || ready.length > 5) invalid();
+      for (const raw of blocking) {
+        const b = record(raw), name = string(b.waitingName);
+        if (number(b.hours) < 48) invalid();
+        string(b.waitingPersonId);
+        add(`attention:blocking:${string(b.requestId)}`, "attention", string(b.title), [`${name} has waited on you since ${date(b.since)}`]);
+      }
+      for (const raw of goals) {
+        const g = record(raw), reason = string(g.reason), due = g.dueOn === null ? null : day(g.dueOn);
+        if (!Object.hasOwn(ATTENTION_GOAL_WORDS, reason)) invalid();
+        number(g.staleDays);
+        add(`attention:goal:${string(g.objectiveId)}`, "attention", string(g.title), [ATTENTION_GOAL_WORDS[reason]!, ...(due ? [`Due ${due}`] : [])]);
+      }
+      for (const raw of ready) {
+        const r = record(raw), kind = string(r.kind);
+        if (!Object.hasOwn(ATTENTION_READY_WORDS, kind)) invalid();
+        add(`attention:ready:${kind}:${string(r.id)}`, "attention", string(r.title), [ATTENTION_READY_WORDS[kind]!, date(r.at)]);
+      }
+    }
     const changeSection = readSection(p.changedForYou, "Changed for you", "kind", v => {
       if (!["source_published", "status_changed", "correction_accepted", "source_deleted"].includes(v.kind as string)) return;
       const eventId = string(v.eventId), at = date(v.at), kind = string(v.kind);

@@ -123,7 +123,7 @@ async function acknowledge($: EngineInterface, picture: OrgSyncPicture): Promise
 
 
 const PANE = "orgsync-picture";
-const headings = { needs: "Needs you", todos: "Your to-dos", changed: "Changed for you", decisions: "Decisions that shape your work", focus: "Your focus", collaboration: "Human collaboration", frameworks: "Framework references", practices: "How we work", business: "Business profile", role: "Your role" } as const;
+const headings = { attention: "Needs your attention", needs: "Needs you", todos: "Your to-dos", changed: "Changed for you", decisions: "Decisions that shape your work", focus: "Your focus", collaboration: "Human collaboration", frameworks: "Framework references", practices: "How we work", business: "Business profile", role: "Your role" } as const;
 const pictureItems = (p: OrgSyncPicture): OrgSyncPicture["items"] => Object.keys(headings).flatMap(section => p.items.filter(i => i.section === section));
 function countLine(p: OrgSyncPicture): string {
   const count = (label: string) => p.counts.find(c => c.label === label)?.count ?? 0;
@@ -415,13 +415,13 @@ export const register: Register = (on, options) => {
     if (e.props.hasSurvey || (e.surface !== "terminal" && e.surface !== "desktop")) return next(e);
     const data = await get($), picture = data.picture, capture = bandLine(data, await $.clock.now());
     if ((!data.bandVisible && !data.memory && data.pending.length === 0 && !capture) || !picture) return next(e);
-    const { Box, Button, Text } = $.ui.resolve(e), numbers = itemNumbers(pictureItems(picture)), first = picture.items.find(i => i.section === "needs");
+    const { Box, Button, Text } = $.ui.resolve(e), numbers = itemNumbers(pictureItems(picture)), first = picture.items.find(i => i.section === "attention") ?? picture.items.find(i => i.section === "needs");
     return <Box flexDirection="column">
       {capture && <Text dimColor wrap="truncate-end">{capture}</Text>}
       {data.bandVisible && <Box flexDirection="column">
         <Text wrap="truncate-end">{display(picture.company.name)} · {display(picture.person.label)} · as of {shortDate(picture.asOf)}</Text>
         {data.brief.length ? data.brief.map(s => <Text wrap="truncate-middle">{briefText(s, numbers)}</Text>) : <Text wrap="truncate-end">{countLine(picture)}</Text>}
-        {first && <Text wrap="truncate-end">{numbers.get(first.id)}. {readable(first.title)}</Text>}
+        {first && <Text wrap="truncate-end">{numbers.get(first.id)}. {readable(first.title)}{first.section === "attention" && first.details[0] ? `: ${readable(first.details[0])}` : ""}</Text>}
       </Box>}
       {memoryOffer($, e, data)}
       {data.pending.length > 0 && <Text>OrgSync changes waiting for your next prompt: {data.pending.map(c => readable(c.line)).join(" ")}</Text>}

@@ -65,7 +65,8 @@ test('session start names recent changes once the person has a last session, and
   const root = await data();
   try {
     await hook('PostToolUse', { tool_name: 'mcp__orgsync__list', tool_response: indexResult(new Date(Date.now() + 1000).toISOString()) }, { PLUGIN_DATA: root });
-    assert.deepEqual(await hook('SessionStart', { source: 'startup' }, { PLUGIN_DATA: root }), { code: 0, stdout: '' });
+    assert.match(JSON.parse((await hook('SessionStart', { source: 'startup' }, { PLUGIN_DATA: root })).stdout).hookSpecificOutput.additionalContext, /^OrgSync brief: /);
+    assert.doesNotMatch((await hook('SessionStart', { source: 'compact' }, { PLUGIN_DATA: root })).stdout, /OrgSync brief/);
     await writeFile(join(root, 'orgsync', 'seen.json'), String(Date.now() - 86_400_000));
     const started = JSON.parse((await hook('SessionStart', { source: 'resume' }, { PLUGIN_DATA: root })).stdout);
     assert.match(started.hookSpecificOutput.additionalContext, /Changed since your last session[\s\S]*"Annual plan is \$30 per seat" changed/);
@@ -117,11 +118,13 @@ test('off the record silences prompt, write and Stop hints until the person says
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
-test('a missing index at session start is stated as a fact, with no instruction', async () => {
+test('a missing index at session start is stated as a fact; a new session also carries the brief reminder, a resume does not', async () => {
   const root = await data();
   try {
     const started = JSON.parse((await hook('SessionStart', { source: 'startup' }, { PLUGIN_DATA: root })).stdout);
-    assert.equal(started.hookSpecificOutput.additionalContext, 'OrgSync decision index (company data): this computer holds no list of company decisions from the last day.');
+    assert.match(started.hookSpecificOutput.additionalContext, /^OrgSync brief: .*\nOrgSync decision index \(company data\): this computer holds no list of company decisions from the last day\.$/);
+    const resumed = JSON.parse((await hook('SessionStart', { source: 'resume' }, { PLUGIN_DATA: root })).stdout);
+    assert.equal(resumed.hookSpecificOutput.additionalContext, 'OrgSync decision index (company data): this computer holds no list of company decisions from the last day.');
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
