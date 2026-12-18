@@ -39,7 +39,7 @@ replace each one with the name or "they".
      the goals off plan, each with its `offPlan` facts, and `counts` by goal, team and kind of work (skip it on
      `plan_unavailable`);
    - `list` with `what: "objectives"`: active goals with `progress`, key-result values and `staleDays`;
-   - `list` with `what: "members"` (`teamOf` a manager's `personId` for their team): who is on it, their titles and
+   - People, `list` with `what: "members"` (`teamOf` a manager's `personId` for their team): who is on it, their titles and
      managers, and for each AI employee the human who answers for it; never guess a person from a name;
    - `list` with `what: "reviews"` and `view: "team"`: latest reviews, and who has none; AI employees come after the
      people, labelled "(AI employee)";
@@ -51,7 +51,12 @@ replace each one with the name or "they".
    - `list` with `what: "requests"`, and `what: "flow"` when Kanban is enabled. For an AI manager's team, set `teamOf` to
      its `personId` (it and everyone below it);
    - `readPicture`: its `attention` (the reader's own goals at risk, requests where a teammate has waited on them 48
-     hours or more, and results that came back to them), `coverage` and, for approvers, what waits for them;
+     hours or more, and results that came back to them), `coverage` and, for approvers, what waits for them; and its
+   `standing`, when present: OrgSync's weekly one-page view of where the company stands (goal pace, who work waits on,
+   accepted AI work, and for approvers the Brain's health and what the loop's recommendations came to), counted from
+   what the reader may read. Quote its counts as given, with `weekStart`, and never add a number it does not hold. Its
+   `aiWeek`, when present, is last week's counts of the reader's AI employees (accepted, corrected, gate asks and blocks,
+   cost per accepted output, time to unblock): use it in the AI employees section as counts, never as a rating;
    - `list` with `what: "queue"` and `view: "all"`: OrgSync's own order of what waits on the reader (skip it when
      refused);
    - `list` with `what: "chats"` and `view: "unread"`: the reader's unread chats (skip it when unavailable).
@@ -64,7 +69,8 @@ replace each one with the name or "they".
    - **Off plan**: each goal off plan with its facts in words (overdue, at risk, blocked, over budget, waiting on
      you, stalled), and the counts by team or kind of work. The rest of the plan only when asked (`view: "all"`). A
      `forecast` is quoted only as returned, with how many finished work orders it rests on; never estimate one.
-   - **Goals:** at risk or off track by the latest check-in, unreported for a week or more, and key-result progress.
+   - **Goals:** at risk or off track by the latest check-in, unreported for a week or more, and key-result progress; when
+     `standing` is present, its pace counts (`behindPace` of `active`, `checkedIn` this week) and its worst `items`.
    - **Work:** blocked, overdue, waiting for agreement, and anyone over the work-in-progress limit.
    - **Check-ins:** which people reviewed this week and which have not. Name only people here, never an AI employee, not
      even to say it has no check-in: those are in the AI employees section.

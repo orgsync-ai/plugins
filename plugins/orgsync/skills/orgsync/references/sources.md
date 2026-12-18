@@ -14,14 +14,14 @@ sources) and `list` with `what: "decisions"` (`view: "mine"` for their own), the
   you read. Keep `area` and `classification` unless the person deliberately changes them, and show any change. Omit
   `tagIds` to keep the source's `tags`, which `readSource` shows; to change them, pass the whole new list from the
   active tags (`[]` clears them) and show the change by label. To tag an existing decision, suggest a fix that keeps
-  its text and changes only `tagIds`. A fix may carry a new `title`, and `replaces` may name up to 5 other sources it
-  supersedes, at their current `revision`; show both. Nothing changes until an approver accepts it.
+  its text and changes only `tagIds`. A fix may carry a new `title`. Name up to 5 other sources it replaces
+  in `replaces`, at their current `revision`. Show both. Nothing changes until an approver accepts it.
 - **Take back a suggestion.** Find it with `list`, `what: "proposals"`, `view: "mine"`, then `discard` with
   its `proposalId` and `revision`. It works until someone decides it.
 - **Accept, question or withdraw** (Owners and Decision approvers). `decide` with `operation: "status"`, the expected
   and target status, the person's reason and, for a decision, `effectiveAt` only if they gave a date. To change only an accepted
-  decision's date, pass `accepted_decision` as both statuses with the new `effectiveAt`. Accepting can also retire
-  other decisions it supersedes: pass them in `replaces`. A team or department way of working may also be accepted by
+  decision's date, pass `accepted_decision` as both statuses with the new `effectiveAt`. Accepting can also replace
+  earlier decisions. Pass them in `replaces`. A team or department way of working may also be accepted by
   the manager its `scopeManager` names, for their own branch: the plain acceptance only, without `replaces`, an owner,
   a review interval or an acknowledgment ask.
 - **Pick the replacements.** When a confirmation carries `offeredReplacements`, list every entry by its `n` and title,
@@ -32,7 +32,7 @@ sources) and `list` with `what: "decisions"` (`view: "mine"` for their own), the
   accepted. A `conflictCheck` on the confirmation lists decisions that may conflict with it: show them, and pass the
   `n` of any the person asks to flag as `flagConflicts`; a plain yes flags nothing
   ([conflict check](sharing.md#check-for-a-decision-it-replaces)).
-- **Correct directly** (Owners and Decision approvers). One confirmation: `proposeCorrection` with their text,
+- **Fix the same record directly** (Owners and Decision approvers). One confirmation: `proposeCorrection` with their text,
   `decision: "accept"`, any new `title` and `replaces`. On a chat connection it returns a `correctSource` confirmation;
   show it, and after their yes repeat the call with its `confirmationHash`.
 - **Who answers for a decision.** `readSource`'s `stewardship` names its owner, `reviewBy` and `freshness`;
@@ -68,7 +68,9 @@ Owners and Decision approvers, when they ask.
 
 - **Waiting for a decision.** `list` with `what: "proposals"` and `view: "awaiting_decision"`: the source, the revision
   it would replace, the suggested text, the proposer's reason and name. A proposal whose `baseRevision` is no longer
-  the source's `currentRevision` can no longer be decided.
+  the source's `currentRevision` can no longer be decided. When present, `summary.groups` gives each proposed
+  `kind` and its `count` across the view, with `proposalIds` on this page. Lead with what needs their decision.
+  Use `summary.total` for the whole view and follow `nextCursor` as `cursor` for more.
 - **Accept or reject.** Show the proposal first, then `decide` with `operation: "proposal"`, its `proposalId`,
   `revision` and `decision` (`accept` or `reject`). A rejection needs the person's reason; an acceptance takes their own
   reason only if they give one, never the proposer's. When the confirmation's `baseTags` and `tags` differ, show that change by

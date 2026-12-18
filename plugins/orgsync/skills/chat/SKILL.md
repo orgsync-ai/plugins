@@ -35,7 +35,7 @@ stays on its thread ([threads](../orgsync/references/collaboration.md#threads-on
 1. **Catch up.** Free `list` with `what: "chats"`, `view` `unread` (or `all`). One line per chat, unread first: who
    wrote last and what it is about; say when `hasMore`. Read one with `talk`, its `chatId` and `operation: "read"`
    (`after` or `before` pages); reading marks it seen.
-2. **Write.** Find them in `people` or with `list` `what: "members"` ([people](../orgsync/references/people-and-credit.md)).
+2. **Write.** Look them up in People with `list` `what: "members"` ([People](../orgsync/references/people-and-credit.md)).
    Show the exact words and who they go to, in one message with the question; it speaks under the person's name, so
    only after their explicit yes call `talk` with `personId` (or `chatId`), `operation: "send"`, a fresh `clientId` and
    the `body`. On `talk_awaiting_confirmation` show the confirmation's words, and after their yes call again with the

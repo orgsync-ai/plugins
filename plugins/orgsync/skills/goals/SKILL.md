@@ -40,7 +40,11 @@ Help the person set or revisit goals. Start with what they asked: $ARGUMENTS
 3. **Key results and tags.** When OKR is enabled, propose up to three `keyResults`, each with a short stable lowercase
    `keyResultId`, a `label`, and a `unit`, `baseline` and `target` when measurable (a null `target` is qualitative).
    Offer up to five `tagIds` from the active `tags`. A replacement that omits `keyResults` or `tagIds` keeps them; an
-   empty list clears them.
+   empty list clears them. **Never money.** Every member reads goals and key results, so a cash, runway, funding,
+   revenue or budget figure is never a key result, a baseline, a target or part of a title or `reason`. A count may be
+   one: paying customers, signed shops, conversations held. When the person's result is money, offer a count that moves
+   with it, or a goal without a number, and say the figure itself can be kept in a restricted company folder if they
+   want one. Agree it in one line and go on.
 4. **A link.** A person goal may support one active company goal through `supports`: omit it to keep the link, null
    to remove it, or the company goal's ID to set it. A company goal may support a company goal of a longer horizon
    (`year`, then `quarter`, `month`, `week`, `day`; `custom` has no place), which builds the plan. On reads,

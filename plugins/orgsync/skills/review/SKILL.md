@@ -30,13 +30,20 @@ a result moved. Keep it to evidence, without scores or rankings. Refer to collea
 pronoun guessed from their name. Each step is a short question or a few short lines, as
 [In conversation](../orgsync/SKILL.md#in-conversation) limits it; the person's week is the subject, not OrgSync.
 
-1. **Read**, all free: `status`, `readPicture`, `list` with `what: "inbox"`, `list` with `what: "frameworks"`,
+1. **Read**, all free: `status`, `readPicture` (its `standing`, when present, is the week's view of where the company
+   stands: use it to open the review with last week's goal pace and what work waited on, as counts, never as a verdict
+   on anyone; its `aiWeek`, when present, is the person's AI's week: counts of their AI employees' accepted and corrected
+   work, gate asks and blocks, cost per accepted output, time to unblock and key-result movement, for the week it names),
+   `list` with `what: "inbox"`, `list` with `what: "frameworks"`,
    `view: "guidance"` and the pillars of the goals under review, `list` with `what: "objectives"` and `view: "active"`
    (follow every `nextCursor`), and `list` with `what: "reviews"` and `view: "mine"` for their previous review. When
    Kanban is enabled, also `list` with `what: "flow"` and their `personId`. For an Owner, also page
    `list` with `what: "reviews"` and `view: "team"`, grouping members' check-ins by each check-in's own `supports` and
    `supportsContext`, with an unlinked group, each under its author. Also `list` with `what: "plan"` (skip it on
    `plan_unavailable`): the review is the week's re-plan, so goals off plan come first.
+   When `aiWeek` is present, give it one short line or two before the check-ins ("Scout's work: 6 accepted, 1 sent back,
+   2 gate asks"), as counts it holds and never a number it does not; ask what the person wants to do about a correction
+   or a block, and never rate an AI employee or the person who answers for it.
 2. **Previous priorities**, with the previous review's date; after a gap, call them the previous review's priorities.
    With no goals, offer a priorities-only review or /orgsync:goals.
 3. **Contributions.** Open selected requests and their exact submission before weighing them, and keep the

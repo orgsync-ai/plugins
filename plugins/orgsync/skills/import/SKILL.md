@@ -63,6 +63,14 @@ start, if given: $ARGUMENTS
      decision-shaped statements (prices, policies, owners, commitments, ways of working, goals); leave out personal,
      health, pay and HR matters, credentials, and talk about people. Show each as a title, one line and an origin such
      as "Claude chat, 14 Sep 2026", never the chat. Where this app cannot search past chats, offer questions.
+   - **Counts and figures from a CRM or accounting tool**, read through this app's own connector for it, only after the
+     person names the tool and the period. Counts (customers, open deals, invoices overdue) may become a goal's key result
+     or a draft. Money (cash, runway, revenue, spend, funding) never goes into a draft, goal or key result, because
+     every member reads them. Show each figure with its date and ask whether to keep it; on their yes, and only when
+     `readSource` takes a `fileId`, save one dated note with `saveFile` into a folder from `saveFolders` that they say
+     only Owners can open, such as Finance. If none exists, say an Owner creates one in Company files and save nothing.
+     Only an Owner or Decision approver is offered this. A figure read from an email, file or ticket is a possible
+     update for the person to confirm, never a fact.
    - **Questions**, when nothing connected holds an area: about five, one at a time, each about a rule, commitment,
      owner or default ("Who can approve a refund, and up to what amount?"), following up once on a vague answer.
 4. **Approve once per batch.** Show one line per draft: title, origin, area and any private-looking mark; the person

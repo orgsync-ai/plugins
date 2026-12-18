@@ -71,7 +71,19 @@ colleagues by name or as "they", never with a pronoun guessed from their name. E
    their work profile and `yourFocus` already say. Offer the result as a person goal (/orgsync:goals), linked to a
    company goal when one fits, and to keep project details in this app's memory after their yes. Roles change only in
    OrgSync's web app.
-7. **Close** with three lines matched to their Focus, each with what to type (a company question in their own
+7. **Where the company is**, only for an Owner or Decision approver, once, skippable, asked in the conversation and
+   never during the welcome. Ask which fits: an idea, building a first offer, first paying customers, repeatable
+   sales, several teams, or established. Show the recorded stage from `businessProfile` and let their word stand beside
+   it; the recorded stage changes only when an Owner sets it in Settings, so say that and never write one yourself or
+   treat an unconfirmed answer as the stage. Size is the whole workforce: people from `coverage`'s members plus AI
+   employees and agents from `list` with `what: "employees"`, never skills; show "25 workforce: 5 people, 20 AI
+   employees" with the split. Funding and how long the money lasts are optional: take a rough number of months or a
+   band, and never put money in a goal or key result, which every member reads (a count such as paying customers may
+   be one). To keep a funding or runway figure, offer one dated note in a restricted company folder, and only when
+   `readSource` takes a `fileId`: after their yes, `saveFile` into a folder from `saveFolders` that they say only Owners
+   can open, such as Finance; if there is none, say an Owner creates one in Company files and save nothing. Then offer
+   OrgSync's "Stage check-up" starting point from `list` with `what: "catalogue"`; reading it starts nothing.
+8. **Close** with three lines matched to their Focus, each with what to type (a company question in their own
    words, /orgsync:today, /orgsync:review or /orgsync:request; at chatgpt.com, @OrgSync and the request; in the
    ChatGPT desktop app or Codex, ask it to use OrgSync), and:
    "/orgsync:feedback any time to tell the OrgSync team what is missing or broken."

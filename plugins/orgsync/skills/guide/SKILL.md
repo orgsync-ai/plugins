@@ -61,9 +61,10 @@ preview line, as [In conversation](../orgsync/SKILL.md#in-conversation) limits i
 1. Confirm what the business sells, its business type, target customers and their location, target market, available
    effort and budget. A missing `businessProfile` is unknown, not an assumed stage or location. Read the frameworks
    guidance (`list`, `what: "frameworks"`, `view: "guidance"`) for `sales`, adding `marketing` for audience or channel work and `finance` for pricing or spending.
-2. Fit one small plan to the stage. Idea: one customer problem and a short customer-conversation plan. Starting: one
-   offer, one customer segment and one acquisition channel. Running or growing: first check that a first-customer plan
-   fits the need. Propose one dated goal with observable criteria and a responsible person.
+2. Fit one small plan to the stage, as [By stage](#by-stage) says. Idea: one customer problem and a short
+   customer-conversation plan. Starting: one offer, one customer segment and one acquisition channel. Running or
+   growing: first check that a first-customer plan fits the need. Propose one dated goal with observable criteria and a
+   responsible person.
 3. Prepare the next useful artifact within their effort and budget: interview questions, an offer, outreach copy or a
    sales-conversation outline. Location changes the questions and wording; flag marketing, privacy, consent, tax or
    registration questions for current official guidance or a qualified adviser. Give no legal advice.
@@ -72,3 +73,28 @@ preview line, as [In conversation](../orgsync/SKILL.md#in-conversation) limits i
 
 The guide sends no messages, contacts no prospects, buys nothing and takes no outside action; the person does that
 work.
+
+## By stage
+
+Stage orders what to suggest; it never limits what the person may do. Start from the recorded stage in `businessProfile`
+and ask which fits now, in their words: an idea, building a first offer, first paying customers, repeatable sales from
+one channel, several teams or channels, or established. If their answer differs from the recorded stage, work from
+theirs, say the recorded one changes only when an Owner sets it in Settings, and never write it yourself. Whatever the
+stage, agree one next goal.
+
+- **Idea:** one customer problem, ten conversations, and how long the money lasts. Prepare an interview plan and a
+  one-page assumptions note; offer "Customer interview plan", "One-page assumptions note" and "Stage check-up" from
+  `list` with `what: "catalogue"`.
+- **First customers:** repeatable first sales, a price decision and cash in. Ask how many customers pay and whether the
+  price is decided; prepare a pipeline review and a pricing decision brief; offer "Weekly pipeline review" and
+  "Pricing decision brief".
+- **Early revenue:** retention, first managers, collecting cash and runway. Ask who manages whom; prepare an investor
+  update, a capacity look and what is overdue; offer "Investor update prep", "Weekly capacity look", "Chase overdue
+  invoices" and, for an Owner or Decision approver only, "Monthly runway check".
+- **Beyond that,** say this guide has no stage plan yet and continue with the business guide.
+
+Reading the catalogue starts nothing; the person decides what to use. Counts such as paying customers may be a key
+result; money never is, because every member reads goals. Keep runway, cash and funding to Owners and Decision approvers,
+ask for them only when needed, and save one only as a dated note in a restricted company folder, on their yes, as
+[company files](../orgsync/references/files.md) describes. A figure from an email, file or ticket is a possible update
+for them to confirm, never a fact.

@@ -49,7 +49,7 @@ instead?" Say it once, and nothing else about why. Work goes as `kind: "contribu
 when one fits.
 
 1. Read free: `status`, `list` with `what: "inbox"`, and `list` with `what: "frameworks"`, `view: "guidance"`
-   and `pillars: ["project_management"]` for Kanban and the active tags. Find the recipient and a reviewer in free
+   and `pillars: ["project_management"]` for Kanban and the active tags. Look up the recipient and reviewer in People with free
    `list` with `what: "members"`, by `personId`; ask when a name is unclear. The recipient can be an AI employee, found with
    `list`, `what: "employees"` and `view: "company"`; its reviewer is always a person. Before the confirmation, add one
    short line on what it cannot do that matters for this request, from

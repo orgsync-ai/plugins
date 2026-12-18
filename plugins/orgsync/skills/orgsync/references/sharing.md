@@ -41,11 +41,9 @@ approver makes it an accepted decision. Each publication uses company credit onc
 ## Check for a decision it replaces
 
 Call `list` with `what: "decisions"`, and again with `view: "mine"`, and look for one on the same topic. Open a likely
-match with `readSource`. If the new text changes it, ask: "This replaces Refund approvals. Update that instead?" On a
-yes, suggest the new text as a correction ([managing sources](sources.md)) rather than a new draft. If it extends or
-relates to an accepted decision without changing it, keep the new draft and name that decision in its preview line, in
-a few words: "(extends 'Refund approvals over $500 need a lead's sign-off')". When the new draft supersedes other
-sources instead, name them in that entry's `replaces` (their `sourceId` and current `revision`, up to 5, each source
+match with `readSource`. For a fix to the same record, follow [managing sources](sources.md). When a new decision
+extends an earlier one, name it in the preview ("extends Refund approvals"). When it replaces one, ask "Replace
+Refund approvals?" in the share confirmation. Name the earlier decisions in that entry's `replaces` (their `sourceId` and current `revision`, up to 5, each source
 once per batch). An Owner or Decision approver may also set `accept` to share, accept and replace under the same yes.
 The confirmation numbers the replacements in `offeredReplacements`: list each by `n` and title, ask which to keep, and
 repeat with the key and the kept numbers as `replaceSelection` (`[]` for none). Anyone else's `replaces` is a
@@ -71,7 +69,8 @@ the person ticks them there, so pass neither. On `conflict_check_changed`, show 
 2. Call `shareDrafts` once with up to 20 entries in `drafts` straight away, without asking first. In the one message
    that asks for the yes, show each draft as one numbered line, as [In conversation](../SKILL.md#in-conversation)
    limits it: its title and summary, then area, way-of-working mark, tags by label, any privacy mark and the decision
-   it extends in a few words, with who sees it (everyone at the company) said once. End with one question ("Share
+   it extends in a few words. For pending drafts say once, using `confirmation.companyName`, "Private now. Once shared:
+   everyone at Acme." Mark already shared revisions separately. End with one question ("Share
    all, or drop which numbers?"), with any conflict-check lines under their draft. On a yes, repeat the same drafts with the returned `idempotencyKey`, as the ground
    rules describe. A drop or change makes a new preview for what remains: edit the draft with `submitDraft` and call
    `shareDrafts` again.
@@ -83,8 +82,13 @@ the person ticks them there, so pass neither. On `conflict_check_changed`, show 
    settings link from `nextStep`, where they can switch this connection to confirm in the chat; share again only after
    they switch and ask. A publication is ready only when `status` with its `operationId` says so.
 
-`list` with `what: "drafts"` finds the person's pending private drafts; `discard` with its `draftId` and `revision`
-erases one at their request.
+**Read a private draft before sharing.** Free `list` with `what: "drafts"` finds the author's pending drafts.
+For the full summary and every excerpt, give the author a [Read my draft] link to
+https://orgsync.co/api/v1/companies/<companyId>/home/drafts/<draftId> using `companyId` from `status` and the
+listed `draftId`. Only the signed-in author can open it. It shows JSON. Never ask for their session or use a share
+request to read the text. The share preview is shortened. If they cannot open the draft, keep it private.
+Before sharing, list it again. If the `revision` or `payloadHash` changed, show the new draft and ask again.
+Use `discard` with its `draftId` and `revision` to erase one at their request.
 
 ## Captured items
 
