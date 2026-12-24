@@ -6,7 +6,7 @@ import { changeDigest, learnedFacts, steer, writtenText } from "../local/steer.j
 import { answerLast, emptyLedger, prune, recordMarker } from "../local/budget.js";
 
 /**
- * B1 steering in Claude Code (D-196 F5). The person's prompt, the AI's last reply and the text it writes are read here, on
+ * Steering in Claude Code. The person's prompt, the AI's last reply and the text it writes are read here, on
  * the person's machine, and only as arguments to the local matcher: nothing stores, logs or sends them. What persists is
  * the title-level decision index, mutes, and the time of the last digest. The only call this adds is the free list index.
  */
@@ -60,7 +60,7 @@ export async function refreshIndex($: EngineInterface, server: string, picture: 
   await save($, s => ({ ...s, indexFacts: picture.standingHash }));
 }
 
-/** The titles of the company's current decisions from the kept index, for capture's duplicate check (research B8 fix 1). */
+/** The titles of the company's current decisions from the kept index, for capture's duplicate check. */
 export async function indexTitles($: EngineInterface, picture: OrgSyncPicture): Promise<string[]> {
   return (await stored($, picture, await $.clock.now(), true))?.entries.map(e => e.title) ?? [];
 }
@@ -90,7 +90,7 @@ export async function promptHint($: EngineInterface, e: { text: string; origin: 
   const data = (await $.state.get(DATA)).value, picture = data?.picture;
   if (!data) return null;
   // The person's own words set or clear the session's off-the-record marker first, hints on or off and index or not; while it
-  // is set nothing is matched (D-196 F5). Capture reads the same marker's sticky `captureOff` (D-195).
+  // is set nothing is matched. Capture reads the same marker's sticky `captureOff`.
   const s = state(data), marked = recordMarker(s.ledger, e.text), turn = s.turn + 1;
   const now = await $.clock.now(), ready = enabled && !marked.off ? picture : null, index = ready ? await stored($, ready, now) : null;
   if (!ready || !index) { await save($, current => ({ ...current, turn, ledger: marked })); return null; }
@@ -118,7 +118,7 @@ export async function afterHint($: EngineInterface, event: "stop" | "write", e: 
   return result.hint;
 }
 
-/** /orgsync:capture off or forget: the marker the person's own "off the record" sets, so hints stop too (D-196 F5). */
+/** /orgsync:capture off or forget: the marker the person's own "off the record" sets, so hints stop too. */
 export async function markOffRecord($: EngineInterface): Promise<void> {
   await save($, s => ({ ...s, ledger: { ...s.ledger, off: true, captureOff: true, last: null } }));
 }

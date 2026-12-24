@@ -26,8 +26,8 @@ Provides:
 
   ❯ modules: claude-code/register.tsx
   ❯ mcpServers: orgsync http https://orgsync.co/mcp
-  ❯ skills: orgsync:ask
   ❯ skills: orgsync:capture
+  ❯ skills: orgsync:chat
   ❯ skills: orgsync:decide
   ❯ skills: orgsync:feedback
   ❯ skills: orgsync:get-started
@@ -38,13 +38,12 @@ Provides:
   ❯ skills: orgsync:orgsync
   ❯ skills: orgsync:request
   ❯ skills: orgsync:review
-  ❯ skills: orgsync:share
   ❯ skills: orgsync:team
   ❯ skills: orgsync:today
   ❯ skills: orgsync:todo
 
 Hosts: orgsync.co
-Hosts not read for: modules (1), skills (16)
+Hosts not read for: modules (1), skills (15)
 Hosts not declared: list what these parts reach under "network.hosts" in plugin.json
 
 Plugin directory checks for plugins/orgsync. The plugin directory is the catalog that plugins are submitted to; this is a subset of what it runs.

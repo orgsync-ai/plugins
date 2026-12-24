@@ -43,7 +43,7 @@ export function learnedFacts(body: unknown): {
     sourceId: string;
     facts: LearnedFact[];
 } | null;
-/** A match that took longer than this says nothing (B1 §3.4: local work is bounded at 150 ms). */
+/** A match that took longer than this says nothing (local work is bounded at 150 ms). */
 export const MATCH_BUDGET_MS: 150;
 export function bounded(text: string): string;
 export type IndexEntry = import("./hint.js").HintDecision & {

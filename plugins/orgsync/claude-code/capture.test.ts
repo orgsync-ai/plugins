@@ -5,7 +5,7 @@ import { band, world } from "./test-kit.js";
 import { captureSession } from "../local/capture-session.js";
 import { toSubmission } from "../local/capture.js";
 
-// B2 capture in the mod (D-195, D-196 F5). The session's words reach the person's model only redacted; tool output, a secret and a
+// Capture in the mod. The session's words reach the person's model only redacted; tool output, a secret and a
 // canary never do, and nothing of the conversation is kept in state or storage.
 const DECISION = "We agreed with Sam this morning: from November, every enterprise quote over $20,000 needs Sam's sign-off before it goes out.";
 const SECRET = ["sk", "ant", "api03-Zx9Yw8Vu7Ts6Rq5Po4Nm3Lk2Ji1Hg0FeDcBa-CANARYSECRET"].join("-");
@@ -123,7 +123,7 @@ test("OrgSync's status at the last moment decides: paused there means nothing is
   expect(calls.map(c => c.tool)).toEqual(["status"]);
 });
 
-test("a decision the company already has, or one in the person's queue, is not sent again (research B8 fix 1)", async ($, on) => {
+test("a decision the company already has, or one in the person's queue, is not sent again", async ($, on) => {
   const { w, calls } = setup(on); w.index = [{ sourceId: "src_quotes", revision: 1, title: "Enterprise quotes over $20,000 need Sam's sign-off", knowledgeStatus: "accepted_decision",
     classification: null, area: null, tagIds: [], lastChangedAt: "2026-09-01T00:00:00.000Z" }];
   await start($, w);
@@ -167,7 +167,7 @@ test("/orgsync:capture off and forget answer without an AI turn; status names th
   expect(calls.filter(c => c.tool === "discard").map(c => c.args)).toEqual([{ captureSession: SESSION }]);
   await compact($, w);
   expect(calls.filter(c => c.tool === "submitDraft")).toEqual([]);
-  // The same marker silences steering's hints for the session (D-196 F5).
+  // The same marker silences steering's hints for the session.
   expect(w.data?.steering?.ledger.off).toBe(true);
 });
 

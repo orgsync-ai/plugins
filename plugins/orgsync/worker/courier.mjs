@@ -1,5 +1,5 @@
 // @ts-check
-// D-195 capture in Codex, the last step (plan B2 §4.5 step 7): hand the outbox's gated items to OrgSync through the person's own
+// Capture in Codex, the last step: hand the outbox's gated items to OrgSync through the person's own
 // Codex sign-in. A command hook cannot reach OrgSync's MCP server, so the courier is one `codex exec` run that may call only
 // OrgSync's status, submitDraft and discard: status first, and nothing more unless the person's capture is on.
 //
@@ -10,8 +10,8 @@
 //                                         when its arguments hash to an entry in the manifest, and refuses anything else (exit 2)
 //
 // The manifest (courier/manifest.json, 15 minutes) holds SHA-256 hashes of each call's canonical arguments, never the text, so
-// the courier's model cannot alter, add or inject an item. Limits, unverified until the founder runs the live command in
-// docs/how-to/test-capture-locally.md: whether `codex exec` reuses the person's OrgSync sign-in headless (spike S1); whether
+// the courier's model cannot alter, add or inject an item. Not yet verified against a live
+// OrgSync sign-in: whether `codex exec` reuses the person's own sign-in headless; whether
 // Codex runs a plugin's PreToolUse hook for MCP tools and inside `codex exec` once the person has trusted it; and the `-c
 // mcp_servers.orgsync.enabled_tools` override. As a second line, the run's --json events are read afterwards: any OrgSync write
 // whose arguments are not in the manifest stops the courier for good (courier/disabled) and leaves a note.
@@ -24,11 +24,11 @@ import { FINAL_REFUSALS, LIMITS, codexServers, mcpOff, note, readLedger, writePr
 export const MANIFEST_TTL_MS = 15 * 60_000;
 const RUN_TIMEOUT_MS = 5 * 60_000;
 /** The live courier command, never run by tests: the prompt arrives on stdin, the answer in answer.txt, events on stdout. Every
- * MCP server but OrgSync's is off, and OrgSync's offers only status, submitDraft and discard (plan B2 §4.5 step 7).
+ * MCP server but OrgSync's is off, and OrgSync's offers only status, submitDraft and discard.
  * @param {readonly string[]} servers the person's Codex MCP servers (codexServers) */
 export const courierCommand = servers => ["codex", "exec", "--ephemeral", "-s", "read-only", "--skip-git-repo-check", "--json", ...mcpOff(servers, ["orgsync"]),
   "-c", 'mcp_servers.orgsync.enabled_tools=["status","submitDraft","discard"]', "--output-last-message", "answer.txt", "-"];
-// The public MCP name is `discard` (B3's consolidation); its old name `discardDraft` still answers, so both are checked as `discard`.
+// The public MCP name is `discard`; its old name `discardDraft` still answers, so both are checked as `discard`.
 const TOOLS = /(?:^|__)(submitDraft|discard|discardDraft)$/;
 /** @param {string} name @returns {"submitDraft" | "discard" | undefined} */
 const writeTool = name => { const tool = TOOLS.exec(name)?.[1]; return tool === undefined ? undefined : tool === "submitDraft" ? "submitDraft" : "discard"; };

@@ -5,7 +5,7 @@ export type OrgSyncSupportContext = { objectiveId: string; title: string; revisi
 export type OrgSyncItem = { id: string; section: "attention" | "needs" | "todos" | "changed" | "decisions" | "practices" | "focus" | "collaboration" | "frameworks" | "business" | "role"; title: string; details: string[]; supportsContext?: OrgSyncSupportContext | null };
 export type OrgSyncChange = { eventId: string; at: string; line: string };
 export type OrgSyncSource = { sourceId: string; revision: number; title: string; knowledgeStatus: OrgSyncStatus; acceptedBy: string | null };
-/** D-195: the person's own capture state and queue counts from the picture; absent from a server without capture, never "off". */
+/** The person's own capture state and queue counts from the picture; absent from a server without capture, never "off". */
 export type OrgSyncCaptureState = { company: "on" | "off"; you: "on" | "off" | "paused" | "needs_notice" | "unavailable"; pausedUntil: string | null; queued: number; expiringSoon: number };
 export type OrgSyncPicture = {
   company: { companyId: string; name: string };
@@ -21,7 +21,7 @@ export type OrgSyncPicture = {
   collaborationNextCursor?: string | null;
   collaborationChanges?: OrgSyncChange[];
   frameworksAvailable?: boolean;
-  /** D-181: the author's own due and overdue to-dos. Absent means unavailable on this connection, never none. */
+  /** The author's own due and overdue to-dos. Absent means unavailable on this connection, never none. */
   todosAvailable?: boolean;
   capture?: OrgSyncCaptureState;
   counts: { label: string; count: number; truncated: boolean }[];
@@ -50,11 +50,11 @@ export type OrgSyncRuntime = {
   baseline: string | null;
   lease: { id: string; expires: number } | null;
 };
-/** B1 steering, for this session only: the hint budget, and the facts (numbers, units, nearby words, never text) of sources
+/** Steering, for this session only: the hint budget, and the facts (numbers, units, nearby words, never text) of sources
  * already read in this conversation. */
 export type OrgSyncSteering = {
   /** `off` is the off-the-record marker: set by the person's own words, it silences every hint for the session. `captureOff` is
-   * the same marker for capture (D-195), and sticky: "back on the record" clears `off` only. */
+   * the same marker for capture, and sticky: "back on the record" clears `off` only. */
   ledger: { turnId: string | null; turnHints: number; sessionHints: number; hinted: string[]; overridden: string[]; last: { kind: string; decisions: string[] } | null; off?: boolean; captureOff?: boolean; forgets?: number };
   /** Counts the person's prompts, so a turn runs from one prompt to the next. */
   turn: number;
@@ -63,7 +63,7 @@ export type OrgSyncSteering = {
   /** The picture's standing facts when the decision index was last read; a change reads it again. */
   indexFacts: string | null;
 };
-/** D-195 capture in this session. It holds no conversation text: the session's digest, the sticky off-the-record mark, how far
+/** Capture in this session. It holds no conversation text: the session's digest, the sticky off-the-record mark, how far
  * the redacted text has been read (its length and a SHA-256 of it), and the latest state OrgSync's `status` gave. */
 export type OrgSyncCapture = {
   session: string | null;

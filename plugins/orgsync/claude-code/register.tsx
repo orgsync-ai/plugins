@@ -9,7 +9,7 @@ import { atSessionEnd, bandLine, beforeCompact, command as captureCommand, confi
 
 
 const DATA = { plugin: "orgsync", key: "data" } as const;
-/** /config → OrgSync → Hints while you work (B1); on unless the person turns it off. */
+/** /config → OrgSync → Hints while you work; on unless the person turns it off. */
 let hintsEnabled = true;
 const empty = (): OrgSyncData => ({ runtime: null, picture: null, briefs: [], brief: [], briefFacts: null, bandVisible: false, injected: false, injecting: null, briefing: null, pending: [], delivering: null, delivered: [], memory: null, offeredPaths: [], turn: null, lastDecisionLine: null });
 const get = async ($: EngineInterface): Promise<OrgSyncData> => (await $.state.get(DATA)).value ?? empty();
@@ -230,7 +230,7 @@ async function activate($: EngineInterface): Promise<void> {
   if ((await get($)).runtime?.generation !== generation) return;
   await injectPicture($);
   await steerStart($);
-  // B2: what the capture worker kept from earlier sessions, sent now through this person's own connection.
+  // What the capture worker kept from earlier sessions, sent now through this person's own connection.
   await drain($, () => readPicture($, true)).catch(() => {});
   await schedule($);
 }
@@ -299,7 +299,7 @@ export const register: Register = (on, options) => {
   on("session.attach", { surface: "desktop" }, async ($, e, next) => { const result = await next(e); queueActivation($); return result; });
   on("session.end", async ($, e, next) => {
     timer?.cancel(); timer = null;
-    // B2: the session's last words go to the detached capture worker before this session's state is cleared.
+    // The session's last words go to the detached capture worker before this session's state is cleared.
     await atSessionEnd($).catch(() => {});
     await change($, data => ({ ...empty(), runtime: data.runtime ? { ...data.runtime, sessionId: "", generation: data.runtime.generation + 1, phase: "idle", collaborationCursor: null, collaborationCursorHistory: [] } : null }));
     return next(e);
@@ -311,7 +311,7 @@ export const register: Register = (on, options) => {
     // One context entry carries the change note and any steering hint, so a turn never gets two OrgSync notes.
     let hint: string | null = null;
     try { hint = await promptHint($, e, hintsEnabled); } catch { /* Steering fails open. */ }
-    // B2: the same marker stops capture for the whole session and forgets what it sent (D-195).
+    // The same marker stops capture for the whole session and forgets what it sent.
     try { await notePrompt($); } catch { /* A forget OrgSync did not confirm is retried at the next session. */ }
     const now = await $.clock.now();
     if (data.pending.length === 0 || locked(data.delivering, now)) return hint ? next({ ...e, context: [...(e.context ?? []), hint] }) : next(e);
@@ -335,7 +335,7 @@ export const register: Register = (on, options) => {
     await change($, data => !data.picture || data.offeredPaths.includes(path) ? data : { ...data, memory: { path, toolUseId }, offeredPaths: [...data.offeredPaths, path] });
     return result;
   }).catch(($, e, next) => next(e));
-  // B1: a contradicting fact in the AI's reply or in a file it wrote gets one factual line, once, never in a stop-hook loop.
+  // A contradicting fact in the AI's reply or in a file it wrote gets one factual line, once, never in a stop-hook loop.
   on("classic.Stop", async ($, e, next) => {
     const result = await next(e);
     if (e.stop_hook_active || e.agent_id) return result;
@@ -348,7 +348,7 @@ export const register: Register = (on, options) => {
     const hint = await afterHint($, "write", e, hintsEnabled);
     return hint ? { ...result, additionalContext: [...(result.additionalContext ?? []), hint] } : result;
   }).catch(($, e, next) => next(e));
-  // B2 capture: before compaction and after 30 idle minutes, never every turn. Neither ever blocks or changes what Claude does.
+  // Capture: before compaction and after 30 idle minutes, never every turn. Neither ever blocks or changes what Claude does.
   on("classic.PreCompact", async ($, e, next) => {
     await beforeCompact($, () => readPicture($, true));
     return next(e);

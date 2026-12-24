@@ -1,5 +1,5 @@
 // @ts-check
-// D-195 choice 6, the never-capture topics, as word lists in English and French (plan B2 §4.10, layer 2). They are matched
+// The never-capture topics, as word lists in English and French. They are matched
 // against text folded by `foldText`: lower case, accents removed, curly apostrophes made straight. A match drops the item on the
 // person's side; the gate fails closed, so a dropped business decision is a missed suggestion, never a breach. Words that
 // developers use in another sense are left out or narrowed ("race condition", "disabled button", "discriminated union",
@@ -83,7 +83,7 @@ export const TOPICS = Object.freeze({
       "\\bma (demande d'immigration|residence permanente|declaration d'impots|poursuite)\\b", "\\bon me poursuit\\b", "\\bje (suis|me fais) poursuivi(e)?\\b",
       "\\bje veux poursuivre\\b", "\\bconseil juridique (personnel|pour moi)\\b", "\\bmes impots\\b"]
   },
-  // D-205: the special categories of personal information (GDPR art. 9 and 10, Quebec's sensitive information, California's
+  // The special categories of personal information (GDPR art. 9 and 10, Quebec's sensitive information, California's
   // sensitive personal information), here only where the text is plainly about one person. A rule that only names a category
   // (we never ask about religion) stays; the same words about a named person are personal attributes below.
   special_category: {

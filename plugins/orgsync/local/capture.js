@@ -1,5 +1,5 @@
 // @ts-check
-// D-195 capture on the person's side: one extraction run's items through the gate and the duplicate check, into `submitDraft`'s
+// Capture on the person's side: one extraction run's items through the gate and the duplicate check, into `submitDraft`'s
 // arguments, and the one indicator line. The Claude Code mod, the capture worker and the dry-run tool share these, so every
 // surface submits the same shape. Only gated items become arguments, and an argument carries only the item's own text.
 import { captureIdempotencyKey, isCaptureSession } from "./capture-session.js";
@@ -87,7 +87,7 @@ export function submissionsFromAnswer(input) {
 
 /**
  * Whether any of the person's own turns in `$.session.messages()` put the session off the record, said not to save it or asked to
- * forget it (local/budget.js's words), so a resumed or forked session keeps it even under a new id (D-195: sticky for the whole
+ * forget it (local/budget.js's words), so a resumed or forked session keeps it even under a new id (sticky for the whole
  * session). Text the app or OrgSync's mod injected, such as a skill a command loaded, is not the person's and is skipped.
  * @param {readonly { role?: unknown, text?: unknown }[]} messages
  */
@@ -104,7 +104,7 @@ function untilLabel(date, now) {
 }
 
 /**
- * The one indicator line (plan B2 §4.6) from a `status` or picture `capture` block and this computer's own state: the session's
+ * The one indicator line from a `status` or picture `capture` block and this computer's own state: the session's
  * off-the-record marker, a local pause, and items that could not reach OrgSync. An empty string shows nothing.
  * @param {{ capture?: { company?: string, you?: string, pausedUntil?: string | null } | null, off?: boolean, pausedUntil?: number | null,
  *   unsent?: boolean, now?: number }} state

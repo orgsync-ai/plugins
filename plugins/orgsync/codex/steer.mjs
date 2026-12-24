@@ -1,5 +1,5 @@
 // @ts-check
-// B1 steering in Codex (D-196 F5): one command hook per event, run as `node steer.mjs <Event>` with the event's JSON on
+// Steering in Codex: one command hook per event, run as `node steer.mjs <Event>` with the event's JSON on
 // stdin. It matches the person's prompt, Codex's last reply and text Codex writes against the company's decision titles
 // kept in $PLUGIN_DATA, and prints at most one factual line. It has no network code: the index comes from OrgSync results
 // Codex itself receives (list's index view, readPicture, check), seen in PostToolUse. Every failure prints nothing and exits 0.
@@ -77,7 +77,7 @@ export function handle(event, input, root) {
     for (const name of readdirSync(sessions)) try { if (now - statSync(join(sessions, name)).mtimeMs > SESSION_TTL) rmSync(join(sessions, name), { force: true }); } catch { /* best effort */ }
     const seen = readJson(dir, "seen.json");
     writeJson(dir, "seen.json", now);
-    // When OrgSync's hooks capture here (B2), the model must not also save captured items itself (the skill's rule).
+    // When OrgSync's hooks capture here, the model must not also save captured items itself (the skill's rule).
     const captures = process.env.ORGSYNC_CAPTURE_COURIER === "1" ? "This app's OrgSync plugin captures here: never save captured items yourself." : null;
     // The session's brief (the core skill's "Keeping up to date" choice): a hook cannot call OrgSync, so the person's own model reads the
     // free readPicture, only for a person who chose the brief, and only when a session starts, never again after a resume or compact.
@@ -102,10 +102,10 @@ export function handle(event, input, root) {
     return null;
   }
   if (event === "UserPromptSubmit") {
-    // The person's own words set or clear the session's off-the-record marker first, index or not (D-196 F5).
+    // The person's own words set or clear the session's off-the-record marker first, index or not.
     // Input is capped before any match, so the synchronous work stays inside the 150 ms deadline.
     const prompt = String(input.prompt ?? "").slice(0, MAX_INPUT_CHARS), marked = recordMarker(session.ledger, prompt);
-    // Capture's own sticky marker (D-195), at once: this session file is forgotten after a day, capture's markers after 30, and
+    // Capture's own sticky marker, at once: this session file is forgotten after a day, capture's markers after 30, and
     // capture.sh reads either.
     if (marked.captureOff && typeof input.session_id === "string" && input.session_id) {
       const off = join(dir, "capture", "off");

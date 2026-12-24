@@ -19,5 +19,5 @@ export const EXTRACTORS: Readonly<{
     claude_code: "cc-1";
     codex: "codex-1";
 }>;
-/** The newest part of a transcript an extractor reads, about 20,000 tokens (plan B2 §4.5 cost estimate). */
+/** The newest part of a transcript an extractor reads, about 20,000 tokens. */
 export const MAX_TRANSCRIPT_CHARS: 80000;

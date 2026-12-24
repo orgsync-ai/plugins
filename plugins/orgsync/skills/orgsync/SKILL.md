@@ -172,10 +172,10 @@ result names: [answering](references/answering.md). Only when nothing answers, s
 source for it, never that the company has no such policy (it may exist outside OrgSync); the person asked, so this is not
 OrgSync talk. `status` has named the person and role (step 1); if not, call it now, before you offer anyone to ask. Then one
 path, one line, offered once:
-- `companyWorkProfiles` names a colleague other than the person: "Want me to ask Haruka?" On a yes, send an information
+- `companyWorkProfiles` names a colleague other than the person: "Want me to ask Malin?" On a yes, send an information
   request as /orgsync:request describes. Offer only a colleague the result names, never "whoever owns it". Say
-  who they are and offer in a line with the name only: "Haruka tracks why customers call. Want me to ask Haruka?" The
-  words "her", "she", "him", "he" and "his" must not appear, so write "ask Haruka", never "ask her", "send her a
+  who they are and offer in a line with the name only: "Malin tracks why customers call. Want me to ask Malin?" The
+  words "her", "she", "him", "he" and "his" must not appear, so write "ask Malin", never "ask her", "send her a
   request" or "so she's the person".
 - No one else is listed and the person is an Owner or Decision approver: offer only to help them decide it now with
   /orgsync:decide and record it for the company ("Since you're an Owner, want to decide it now?"). Do not offer to ask

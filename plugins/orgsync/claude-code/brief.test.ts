@@ -146,7 +146,7 @@ test("the actual brief prompt carries compact current availability and preserves
   expect(calls).toBe(1); expect(w.calls.map(call => call.tool)).toEqual(["readPicture"]);
 });
 
-test("a brief may name an attention item by its id, and its rules say attention is OrgSync's own rule-based flag (D-228)", () => {
+test("a brief may name an attention item by its id, and its rules say attention is OrgSync's own rule-based flag", () => {
   const p = parsePicture(wire({ ...pictureFixture(), attention: attentionFixture() }))!;
   const sentences = [{ text: "Priya has waited on you for the refund FAQ review.", itemIds: ["attention:blocking:request-a"] }, written[0]!];
   expect(parseBrief(JSON.stringify({ sentences }), p)).toEqual(sentences);

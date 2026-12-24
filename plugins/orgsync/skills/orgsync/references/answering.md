@@ -16,7 +16,7 @@ A search can miss a decision worded differently from the question. On `unknown`:
 Unless this chat already shows the person's name and role, call free `status` now to learn them. Then take one path:
 
 - **Someone else would know:** when `companyWorkProfiles` names a colleague other than the person, offer once, in one
-  line: "Want me to ask Haruka?" On a yes, send an information request as /orgsync:request describes.
+  line: "Want me to ask Malin?" On a yes, send an information request as /orgsync:request describes.
 - **The person decides it:** when no one else is listed and the person is an Owner or Decision approver, offer in one
   line to help them decide it now with /orgsync:decide and record it for the company. Never offer to ask the person
   themselves.

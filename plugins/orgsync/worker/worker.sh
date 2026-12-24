@@ -1,5 +1,5 @@
 #!/bin/sh
-# D-195 capture worker (plan B2 §4.5 steps 3-8), started detached by codex/capture.sh or the Claude Code mod at session end:
+# The capture worker, started detached by codex/capture.sh or the Claude Code mod at session end:
 # sh worker.sh <capture root>. Everything it starts runs with ORGSYNC_CAPTURE_CHILD=1, so no OrgSync hook runs inside its own
 # extraction. With Node it runs capture-worker.mjs, which reads the job formats documented at its top. Without Node:
 # - a Claude Code job arrives already redacted, with its prompt, from the mod; this script runs the extractor and leaves the

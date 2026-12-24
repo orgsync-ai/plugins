@@ -1,16 +1,16 @@
 #!/bin/sh
-# D-195 capture in Codex (plan B2 §4.5 steps 1-3): the PreCompact and SessionEnd command hook. POSIX sh only, no Node or jq,
+# Capture in Codex: the PreCompact and SessionEnd command hook. POSIX sh only, no Node or jq,
 # because Codex gives SessionEnd 1 s. It hard-links the session's transcript into a private spool, writes one job file and
 # detaches ../worker/worker.sh, which does the rest. Usage: sh capture.sh pre_compact|session_end, the hook's JSON on stdin.
 # It prints nothing and exits 0 whatever happens; a skip leaves one line in capture/notes.log. It starts as few programs as it
 # can (each costs milliseconds): gate G9 asks 300 ms at p95.
 #
-# Off the record (D-195, sticky for the whole session): the capture marker capture/off/<session>, or the steering ledger's
+# Off the record (sticky for the whole session): the capture marker capture/off/<session>, or the steering ledger's
 # "captureOff":true or "off":true in orgsync/sessions/<id>.json (local/budget.js recordMarker). Then nothing from the session
 # leaves: its jobs, spool and unsent items are deleted, and if anything was already sent a forget entry asks OrgSync to erase it.
 
 [ -n "$ORGSYNC_CAPTURE_CHILD" ] && exit 0
-# Until a courier run is proved to reach OrgSync with the person's own Codex sign-in (spike S1 left it open), Codex hooks capture
+# Until a courier run is proved to reach OrgSync with the person's own Codex sign-in, Codex hooks capture
 # nothing: extracting items that cannot be delivered would spend the person's usage for nothing. The OrgSync skill captures at
 # decision moments meanwhile. ORGSYNC_CAPTURE_COURIER=1 turns both the hooks and the courier on together.
 [ "$ORGSYNC_CAPTURE_COURIER" = "1" ] || exit 0

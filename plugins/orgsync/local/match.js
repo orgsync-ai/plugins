@@ -63,7 +63,7 @@ const MAX_BEFORE = /\b(under|below|less than|fewer than|up to|at most|maximum|ma
 const MIN_AFTER = /^\s*(or more|and up|and over|and above|plus|minimum)\b/;
 const MAX_AFTER = /^\s*(or less|or fewer|or under|or below|max|maximum)\b/;
 const NUMBER = /([$€£])?\s?(\d+(?:,\d{3})*(?:\.\d+)?)(?::(\d{2}))?\s?(%|percent\b|am\b|pm\b|k\b)?/gu;
-/** A fact is read from at most this much text, and its words from this window around it (B1 load bounds). */
+/** A fact is read from at most this much text, and its words from this window around it. */
 const MAX_FACT_TEXT_CHARS = 20_000, WINDOW_CHARS = 200;
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const DATE = /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/gu;

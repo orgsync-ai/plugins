@@ -56,8 +56,8 @@ in that prompt or on the web page, and you never answer OrgSync's prompt. A requ
 returns it with `state: "approved"`. On `employee_approval_stale` (the record changed), `employee_approval_expired`
 or `employee_approval_closed` (already answered or cancelled), say so; the AI employee asks again if it still needs to.
 
-**Routine groups.** In internal and test companies, each request also carries its `summary` (the AI employee's own
-line: quote it as theirs), the `goal` it serves, a `groupKey` and its `flags`. Walk the queue by group: requests with
+**Routine groups.** A request can also carry its `summary` (the AI employee's own line: quote it as theirs), the
+`goal` it serves, a `groupKey` and its `flags`. Where requests carry them, walk the queue by group: requests with
 the same `groupKey` (one AI employee, one goal, one kind) and no `flags` can be approved together, up to 20, with one
 call to `employees`, `operation: "decide"`, `decision: "approve"` and `items` (each request's `approvalRequestId` and
 `subjectRevision`), leaving `confirmationHash` out. OrgSync's one prompt lists every item, and the person answers it

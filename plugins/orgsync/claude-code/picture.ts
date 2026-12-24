@@ -14,7 +14,7 @@ const person = (v: unknown) => { const p = record(v); return { personId: string(
 const day = (v: unknown): string => /^\d{4}-\d{2}-\d{2}$/.test(string(v)) && Number.isFinite(Date.parse(string(v))) && new Date(string(v)).toISOString().slice(0, 10) === v ? string(v) : invalid();
 const clockTime = (v: unknown): string => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(string(v)) ? string(v) : invalid();
 const TODO_REASONS = ["overdue", "due_today", "reminder_due", "closes_at_reminder", "rolled_over", "link_unavailable"];
-// D-180: what an AI employee asks its responsible human, and why one needs them. An action or reason a newer server adds
+// What an AI employee asks its responsible human, and why one needs them. An action or reason a newer server adds
 // reads generically rather than hiding the picture; neither carries the request's content.
 const EMPLOYEE_ACTIONS: Record<string, string> = { share_draft: "Asks to share a draft with the company", share_correction_proposal: "Asks to suggest a fix to a source",
   collaboration: "Asks to act on a request", objective: "Asks to change its own goal" };
@@ -22,7 +22,7 @@ const EMPLOYEE_REASONS: Record<string, string> = { late: "Late: missed its sched
   interrupted: "Work it held was interrupted", at_cap: "Reached its monthly credit cap" };
 const CAPTURE_STATES = ["on", "off", "paused", "needs_notice", "unavailable"];
 const EMPLOYEE_STATES = ["setting_up", "running", "late", "stopped", "paused", "removed"];
-// A1 (D-194): the server may order standing decisions by last change, or changed first and then by role. The mod shows
+// The server may order standing decisions by last change, or changed first and then by role. The mod shows
 // them in the order sent, so it only needs to accept each value before the server starts sending it.
 const DECISION_ORDERINGS = ["first_published_desc", "last_changed_desc", "changed_then_role"];
 const APPROVAL_PAGE = /^\/c\/[^/\s?#]+\/employee-approvals\/[^/\s?#]+$/;
@@ -44,7 +44,7 @@ const metadata = (d: RecordValue) => {
   const area = d.area === undefined || d.area === null ? null : string(d.area);
   if (area !== null && !HELP_AREAS.includes(area as typeof HELP_AREAS[number])) invalid();
   const classification = d.classification === undefined || d.classification === null ? null : string(d.classification);
-  // D-226 item 8: a spec is a source too; its area is optional.
+  // A spec is a source too; its area is optional.
   if (classification !== null && classification !== "way_of_working" && classification !== "spec") invalid();
   return { area, classification };
 };
@@ -54,7 +54,7 @@ const supportContext = (value: unknown): OrgSyncSupportContext | null => {
   if (state !== "active" && state !== "completed" && state !== "dropped") return invalid();
   return { objectiveId: string(target.objectiveId), title: string(target.title), revision: revision(target.revision), status: state, linkedRevision: revision(target.linkedRevision) };
 };
-// D-226 item 6: a company goal may support a company goal of a longer horizon (the plan), so either scope may name one.
+// A company goal may support a company goal of a longer horizon (the plan), so either scope may name one.
 const supportDetails = (target: OrgSyncSupportContext | null | undefined): string[] => target ? [
   `Supports company goal: ${target.title}`, `Target revision ${target.revision}; linked at revision ${target.linkedRevision}`, `Target status: ${target.status}`,
   ...(target.revision !== target.linkedRevision ? ["Company goal changed. Review the link with the person."] : []),
@@ -161,7 +161,7 @@ export function parsePicture(value: unknown): OrgSyncPicture | null {
       if (v.acceptedRevision !== null) revision(v.acceptedRevision);
       add(`proposal:${string(v.proposalId)}:${revision(v.revision)}`, "needs", s.title, [`${v.outcome} by ${person(v.by).label}`, `Decided ${date(v.at)}`]);
     });
-    // D-180: a responsible human's AI employee requests and the AI employees that need them, as metadata. An older server, or a
+    // A responsible human's AI employee requests and the AI employees that need them, as metadata. An older server, or a
     // person who answers for no AI employee, sends neither section.
     if (needs.employeeApprovals !== undefined) readSection(needs.employeeApprovals, "AI employee requests", "approvalRequestId", v => {
       if (v.state !== "open") return;
@@ -178,7 +178,7 @@ export function parsePicture(value: unknown): OrgSyncPicture | null {
       add(`employee:${string(employee.personId)}`, "needs", `${string(employee.name)} (AI employee)`, [...reasons.map(reason => EMPLOYEE_REASONS[reason] ?? "Needs your attention"),
         `Responsible: ${person(employee.responsible).label}`, seen ? `Last seen ${seen}` : "Not seen yet", "OrgSync cannot restart or see its computer."]);
     });
-    // D-228 (Proactive Olivia P1): what OrgSync's rules over the person's own records flagged, up to five of each kind. An older
+    // What OrgSync's rules over the person's own records flagged, up to five of each kind. An older
     // server sends none, and its absence is not a malformed picture. No hours or day counts go into a detail: they change daily,
     // and a changing detail would reopen the band every session.
     if (p.attention !== undefined) {
@@ -254,13 +254,13 @@ export function parsePicture(value: unknown): OrgSyncPicture | null {
           [`${scope} objective`, `Horizon ${horizon}`, `Due ${dueOn}`, owner ? `Responsible: ${person(owner).label}${owner.active ? "" : " (inactive membership)"}` : "Unassigned", ...supportDetails(target)], target);
       }
     }
-    // D-181: the person's own priorities from a review in the last 14 days; null means none that recent.
+    // The person's own priorities from a review in the last 14 days; null means none that recent.
     if (p.yourPriorities !== undefined && p.yourPriorities !== null) {
       const weekly = record(p.yourPriorities), reviewId = string(weekly.reviewId), reviewed = date(weekly.recordedAt).slice(0, 10), priorities = array(weekly.priorities);
       if (priorities.length < 1 || priorities.length > 3) invalid();
       priorities.forEach((raw, index) => add(`priority:${reviewId}:${index}`, "focus", string(raw), ["Your priority this week", `From your weekly review of ${reviewed}`]));
     }
-    // D-181: the author's own due and overdue to-dos, private to them. They are reminders, never part of Needs you.
+    // The author's own due and overdue to-dos, private to them. They are reminders, never part of Needs you.
     if (p.yourTodos !== undefined) {
       const todos = record(p.yourTodos), entries = array(todos.items), due = number(todos.due), overdue = number(todos.overdue), truncated = boolean(todos.truncated);
       number(todos.open);
@@ -280,7 +280,7 @@ export function parsePicture(value: unknown): OrgSyncPicture | null {
           ...(reasons.includes("link_unavailable") ? ["A linked record is no longer available"] : [])]);
       }
     }
-    // D-226 item 6: what is off plan in the plan the person sees, counts only, while the plan is on for their company.
+    // What is off plan in the plan the person sees, counts only, while the plan is on for their company.
     if (p.offPlan !== undefined) {
       const off = record(p.offPlan);
       for (const [key, label] of [["overdue", "Goals overdue"], ["atRisk", "Goals at risk"], ["blocked", "Work orders blocked"], ["overBudget", "Work orders at their budget"],
@@ -300,7 +300,7 @@ export function parsePicture(value: unknown): OrgSyncPicture | null {
         const request = record(raw), terms = record(request.terms), rev = revision(request.revision), termsRev = revision(request.termsRevision);
         if (request.protocolVersion !== "human-collaboration-v1" || request.visibility !== "company" || request.companyId !== company.companyId) invalid();
         const mode = string(terms.mode), kind = string(terms.kind), state = string(request.status);
-        // D-180: `resource` is an AI employee's ask for more, which reaches the person it reports to.
+        // `resource` is an AI employee's ask for more, which reaches the person it reports to.
         if (!["peer_request", "manager_assignment"].includes(mode) || !["information", "contribution", "review", "decision", "resource"].includes(kind) ||
           !["requested", "assigned", "in_progress", "submitted", "changes_requested", "reviewed", "declined", "cancelled"].includes(state)) invalid();
         const due = (v: unknown): string | null => v === null ? null : /^\d{4}-\d{2}-\d{2}$/.test(string(v)) && Number.isFinite(Date.parse(string(v))) && new Date(string(v)).toISOString().slice(0, 10) === v ? string(v) : invalid();
@@ -376,7 +376,7 @@ export function parsePicture(value: unknown): OrgSyncPicture | null {
       add(`business:${string(company.companyId)}`, "business", "Business profile", [country, ...(subdivision ? [subdivision] : []),
         `Stage: ${stage}`, ...helpAreas.map(area => `Help: ${area.replace(/_/g, " ")}`)]);
     }
-    // D-195: the person's own capture state and queue counts, for the band's one capture line. An older server sends none; the
+    // The person's own capture state and queue counts, for the band's one capture line. An older server sends none; the
     // counts stay out of both hashes, so a new captured item never reopens the band.
     let capture: OrgSyncCaptureState | undefined;
     if (p.capture !== undefined) {

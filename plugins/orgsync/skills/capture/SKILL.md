@@ -28,8 +28,8 @@ argument-hint: "[off | forget | pause 1h|today|week | resume | status]"
 
 Capture keeps decisions the person makes while working with their AI as private suggestions in their own OrgSync
 queue. Only they can see the queue; nothing is shared until they approve the exact text, and an untouched item is
-deleted after 7 days. Their manager and the company's Owners cannot see their queue or their setting. Capture is an internal
-test, pending a lawyer's review, and runs only where OrgSync turned it on. What to do, if given (none means status):
+deleted after 7 days. Their manager and the company's Owners cannot see their queue or their setting. Capture runs only
+where OrgSync turned it on. What to do, if given (none means status):
 $ARGUMENTS
 
 Answer in one or two short lines, as [In conversation](../orgsync/SKILL.md#in-conversation) limits it. In Claude Code,

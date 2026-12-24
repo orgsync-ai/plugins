@@ -1,5 +1,5 @@
 // @ts-check
-// D-195 capture: the session value a captured item carries, and its idempotency key. OrgSync never learns the client's own
+// Capture: the session value a captured item carries, and its idempotency key. OrgSync never learns the client's own
 // session id: only `cs1_` + SHA-256 of a fixed prefix and that id reaches it, and the server stores a second digest by person.
 import { sha256Hex } from "./sha256.js";
 

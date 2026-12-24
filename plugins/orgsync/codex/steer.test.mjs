@@ -7,7 +7,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
-// B1's Codex hooks, run as Codex runs them: the event's JSON on stdin, PLUGIN_DATA set, output on stdout, always exit 0.
+// Steering's Codex hooks, run as Codex runs them: the event's JSON on stdin, PLUGIN_DATA set, output on stdout, always exit 0.
 const HERE = dirname(fileURLToPath(import.meta.url)), SCRIPT = join(HERE, 'steer.mjs'), run = promisify(execFile);
 const ENTRY = { sourceId: 'src_annual', revision: 1, title: 'Annual plan is $30 per seat', knowledgeStatus: 'accepted_decision', classification: null, area: null, tagIds: [] };
 const base = { session_id: 'session-a', transcript_path: '/t', cwd: '/project', model: 'm' };
@@ -89,7 +89,7 @@ test('missing data, broken input and an unreadable index print nothing and exit 
 
 test('every hook command checks the capture-child guard first, then node, and the scripts hold no network code', async () => {
   const all = JSON.parse(await readFile(join(HERE, 'hooks.json'), 'utf8')).hooks;
-  // Capture's PreCompact and SessionEnd hooks and the courier's PreToolUse check are tested in capture.test.mjs (B2).
+  // Capture's PreCompact and SessionEnd hooks and the courier's PreToolUse check are tested in capture.test.mjs.
   assert.deepEqual(Object.keys(all), ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'Stop', 'PreCompact', 'SessionEnd']);
   const hooks = { SessionStart: all.SessionStart, UserPromptSubmit: all.UserPromptSubmit, PostToolUse: all.PostToolUse, Stop: all.Stop };
   for (const group of Object.values(hooks).flat()) for (const handler of group.hooks) {
@@ -138,7 +138,7 @@ test("SessionStart tells the model not to save captured items itself only while 
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
-test('off the record, "don\'t save this" or a forget writes capture\'s own sticky marker at once, outliving the day-long hint state (D-195)', async () => {
+test('off the record, "don\'t save this" or a forget writes capture\'s own sticky marker at once, outliving the day-long hint state', async () => {
   const { captureSession } = await import('../local/capture-session.js');
   const root = await data(), off = id => join(root, 'orgsync', 'capture', 'off', captureSession(id));
   try {

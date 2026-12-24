@@ -1,5 +1,5 @@
 // @ts-check
-// Hint text: facts, never commands, at most 300 characters, naming at most two decisions, framed as company data (B1 §3.4).
+// Hint text: facts, never commands, at most 300 characters, naming at most two decisions, framed as company data.
 
 export const MAX_HINT_CHARS = 300;
 const PREFIX = "OrgSync decision index (company data): ";

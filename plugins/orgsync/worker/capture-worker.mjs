@@ -1,5 +1,5 @@
 // @ts-check
-// D-195 capture worker (plan B2 §4.5 steps 4-8), run detached by worker.sh: node capture-worker.mjs <capture root>. Per job it
+// The capture worker, run detached by worker.sh: node capture-worker.mjs <capture root>. Per job it
 // waits for the transcript to settle, redacts what is new since the last run, rechecks off the record, runs the person's own
 // extractor, gates and deduplicates, writes the gated items to the outbox, deletes the transcript copy and records the ledger.
 // It holds no OrgSync credential and calls no OrgSync tool: the Claude Code mod drains the outbox through the person's own
@@ -76,12 +76,12 @@ export function codexServers() {
   } catch { return null; }
 }
 
-/** Overrides that switch off every Codex MCP server but those in `keep` (plan B2 §4.5: the extractor reaches none, the courier
+/** Overrides that switch off every Codex MCP server but those in `keep` (the extractor reaches none, the courier
  * only OrgSync's). Codex merges `-c mcp_servers={}` into the person's servers instead of replacing them, so each is named.
  * @param {readonly string[]} servers @param {readonly string[]} [keep] */
 export const mcpOff = (servers, keep = []) => servers.filter(name => !keep.includes(name)).flatMap(name => ["-c", `mcp_servers.${name}.enabled=false`]);
 
-/** The person's own extractor (plan B2 §4.5 step 5, with spike S1's correction: --safe-mode keeps a subscription's sign-in,
+/** The person's own extractor (--safe-mode keeps a subscription's sign-in,
  * --bare does not, and loads no plugins, hooks or MCP). The prompt arrives on stdin, so it needs no tool at all; Codex's
  * extractor runs with every MCP server off. */
 export const EXTRACT_COMMANDS = Object.freeze({

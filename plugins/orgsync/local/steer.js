@@ -1,5 +1,5 @@
 // @ts-check
-// B1 steering on the person's machine (D-196 F5): match a prompt, a reply or written text against the title-level decision
+// Steering on the person's machine: match a prompt, a reply or written text against the title-level decision
 // index, and say at most one factual line. Nothing here leaves the machine, holds a copy of the text or does I/O: the
 // Claude Code mod and the Codex hook pass the text in and keep the ledger, the mutes and the index themselves.
 import { STEERING_THRESHOLDS, assignClaims, factConflict, negationConflict, steeringStats, textFacts, topicMatch } from "./match.js";
@@ -14,7 +14,7 @@ import { hintText } from "./hint.js";
 /** @typedef {{ kind: "related" | "changed" | "differs", decisions: IndexEntry[], facts: { decided?: string, stated?: string } }} Match */
 
 const HEAD_CHARS = 8_000, TAIL_CHARS = 2_000, MAX_DECISIONS = 2, MAX_INDEX = 1_000;
-/** A match that took longer than this says nothing (B1 §3.4: local work is bounded at 150 ms). */
+/** A match that took longer than this says nothing (local work is bounded at 150 ms). */
 export const MATCH_BUDGET_MS = 150;
 const PRIORITY = { differs: 0, changed: 1, related: 2 };
 

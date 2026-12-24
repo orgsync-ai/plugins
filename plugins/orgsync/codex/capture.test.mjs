@@ -1,4 +1,4 @@
-// D-195 capture: Codex's PreCompact and SessionEnd hook (plan B2 §4.5, §11 hook package). Run with node --test. The hook runs
+// Capture: Codex's PreCompact and SessionEnd hook. Run with node --test. The hook runs
 // with sh only; the worker it detaches extracts through a mock (ORGSYNC_CAPTURE_EXTRACT_CMD), never a real model.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

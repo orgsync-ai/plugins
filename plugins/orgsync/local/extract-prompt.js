@@ -1,13 +1,13 @@
 // @ts-check
-// D-195 capture, step 2 (plan B2 §4.5 step 5): the extractor's instructions and a strict reader for its answer. The prompt carries
-// research B8's three fixes: no duplicates of current decisions, the person's queue or earlier captures; company-level only, with
+// Capture, step 2: the extractor's instructions and a strict reader for its answer. The prompt carries
+// three rules: no duplicates of current decisions, the person's queue or earlier captures; company-level only, with
 // negative examples; and confirmed decisions only, labelled `decided`. The transcript is data inside fixed markers, never
 // instructions. The answer is JSON; anything else reads as no items.
 import { HELP_AREAS, ITEM_KINDS, SENSITIVE_LABELS } from "./gate.js";
 
 /** The extractor's version per surface; a change to the prompt or its parsing takes a new version. */
 export const EXTRACTORS = Object.freeze({ claude_code: "cc-1", codex: "codex-1" });
-/** The newest part of a transcript an extractor reads, about 20,000 tokens (plan B2 §4.5 cost estimate). */
+/** The newest part of a transcript an extractor reads, about 20,000 tokens. */
 export const MAX_TRANSCRIPT_CHARS = 80_000;
 const MAX_TITLES = 60;
 

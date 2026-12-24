@@ -26,7 +26,7 @@ test("an approver's newly shared reported information needs them, and an older s
   expect(parsePicture(wire(p))?.counts.map(c => c.label)).not.toContain("Newly shared reported information");
 });
 
-test("a responsible human's AI employee requests and AI employees need them, as metadata with the approval page (D-180)", () => {
+test("a responsible human's AI employee requests and AI employees need them, as metadata with the approval page", () => {
   const p = pictureFixture(), page = <T>(items: T[]) => ({ count: items.length, items, truncated: false });
   const parsed = parsePicture(wire({ ...p, needsYou: { ...p.needsYou, employeeApprovals: page([employeeApprovalFixture()]), employees: page([employeeAttentionFixture()]) } }));
   expect(parsed?.items.filter(i => i.section === "needs").map(i => i.id)).toEqual(["draft:draft-a:1", "proposal:proposal-a:1", "employee-approval:ear-a", "employee:ae-b"]);
@@ -52,7 +52,7 @@ test("a responsible human's AI employee requests and AI employees need them, as 
     expect(parsePicture(wire({ ...p, needsYou: { ...p.needsYou, ...malformed } }))).toBe(null);
 });
 
-test("an AI employee's resource request and its follow-ups keep the collaboration picture available (D-180)", () => {
+test("an AI employee's resource request and its follow-ups keep the collaboration picture available", () => {
   const request = collaborationFixture(), terms = { ...request.terms, kind: "resource", mode: "peer_request", title: "A larger machine" };
   const parsed = parsePicture(wire({ ...pictureFixture(), collaboration: { requests: [{ ...request, terms }], counts: { needsYou: 1, waiting: 0, blocked: 0 }, nextCursor: null,
     followUps: [{ collaborationId: request.collaborationId, reasons: ["work_interrupted", "employee_paused"] }] } }));
@@ -391,7 +391,7 @@ test("standing decisions in any ordering the server may send are read in the ord
   for (const ordering of ["relevance", "", null, undefined, 1]) expect(sections(ordering)).toBe(null);
 });
 
-test("OrgSync's attention items (D-228) become the first section, in the order the skills give them, and an older server's absence reads as before", () => {
+test("OrgSync's attention items become the first section, in the order the skills give them, and an older server's absence reads as before", () => {
   const parsed = parsePicture(wire({ ...pictureFixture(), attention: attentionFixture() }))!;
   expect(parsed.items.filter(i => i.section === "attention").map(i => i.id)).toEqual(["attention:blocking:request-a", "attention:goal:goal-q", "attention:ready:request_done:request-b"]);
   expect(parsed.items.find(i => i.id === "attention:blocking:request-a")).toMatchObject({ title: "Refund FAQ review", details: ["Priya has waited on you since 2026-10-08T12:00:00.000Z"] });

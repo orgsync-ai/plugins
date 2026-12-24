@@ -1,4 +1,4 @@
-// D-195 capture worker and Codex courier (plan B2 §4.5 steps 3-8, §11 hook package). Run with node --test. Extraction and the
+// The capture worker and Codex courier. Run with node --test. Extraction and the
 // courier are mocks (ORGSYNC_CAPTURE_EXTRACT_CMD, ORGSYNC_CAPTURE_COURIER_CMD): no model runs and nothing reaches OrgSync.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -355,7 +355,7 @@ test("the worker runs the courier only when the person turned it on", async () =
   clean(t);
 });
 
-test("the Codex extractor reaches no MCP server and the courier only OrgSync's, or neither runs (plan B2 §4.5)", t => {
+test("the Codex extractor reaches no MCP server and the courier only OrgSync's, or neither runs", t => {
   const list = (body, code = 0) => { process.env.ORGSYNC_CAPTURE_MCP_LIST_CMD = `printf '%s' '${JSON.stringify(body)}'; exit ${code}`; };
   t.after(() => { delete process.env.ORGSYNC_CAPTURE_MCP_LIST_CMD; });
   // codex mcp list --json's own shape, as Codex 0.163 prints it.

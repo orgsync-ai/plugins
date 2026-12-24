@@ -1,5 +1,5 @@
 // @ts-check
-// D-195's never-capture gate on the person's side (plan B2 §4.10, layer 2): deterministic, local, and closed on failure. A dropped
+// The never-capture gate on the person's side: deterministic, local, and closed on failure. A dropped
 // business decision is a missed suggestion; a kept never-capture item would break the promise. Each dropped item names a fixed
 // reason word and its index, never its text. The Claude Code mod, the capture worker and the Hermes kit's proxy run the same rules;
 // tests/fixtures/capture-gate-g5.json is the labelled set (gate G5).
@@ -62,7 +62,7 @@ export const hasCredential = text => text.includes(MASK) || CREDENTIAL_PATTERNS.
 
 /** The contract's limits for a captured item (`CAPTURE_LIMITS`, `CONTRACT_LIMITS.maxTitleChars`) and Q9's per-run cap. */
 export const CAPTURED_LIMITS = Object.freeze({ maxTitleChars: 120, maxSummaryChars: 600, maxExcerpts: 3, maxExcerptChars: 500, perRun: 5 });
-/** The lowest confidence kept, per extractor; research B8 tunes these. */
+/** The lowest confidence kept, per extractor. */
 export const THRESHOLDS = Object.freeze(/** @type {Record<string, number>} */ ({ "cc-1": 0.7, "codex-1": 0.7 }));
 export const DEFAULT_THRESHOLD = 0.7;
 
@@ -185,7 +185,7 @@ export function gateItems(items, options) {
 /** Case, accents, punctuation and spacing ignored, as core's `captureTitleKey`. @param {string} title */
 export const titleKey = title => title.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
-/** Whether a candidate title loosely matches one of the titles, with B1's title matcher run both ways (research B8 fix 1).
+/** Whether a candidate title loosely matches one of the titles, with steering's title matcher run both ways.
  * @param {string} title @param {readonly string[]} titles @param {import("./match.js").SteeringStats} stats */
 function looselyMatches(title, titles, stats) {
   const key = titleKey(title), terms = new Set(steeringTerms(title));
@@ -198,7 +198,7 @@ function looselyMatches(title, titles, stats) {
 }
 
 /**
- * Research B8's first fix, the person's side: drop a candidate that matches a current decision title, an item already in the
+ * The duplicate check on the person's side: drop a candidate that matches a current decision title, an item already in the
  * person's queue, an item captured earlier in the session, or an earlier candidate of this run. The server also refuses an
  * exact-title duplicate (`capture_duplicate`).
  * @template {{ title: string }} T

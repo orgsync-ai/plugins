@@ -27,7 +27,7 @@ export function gateItems(items: readonly unknown[], options: {
     dropped: Dropped[];
 };
 /**
- * Research B8's first fix, the person's side: drop a candidate that matches a current decision title, an item already in the
+ * The duplicate check on the person's side: drop a candidate that matches a current decision title, an item already in the
  * person's queue, an item captured earlier in the session, or an earlier candidate of this run. The server also refuses an
  * exact-title duplicate (`capture_duplicate`).
  * @template {{ title: string }} T
@@ -63,7 +63,7 @@ export const CAPTURED_LIMITS: Readonly<{
     maxExcerptChars: 500;
     perRun: 5;
 }>;
-/** The lowest confidence kept, per extractor; research B8 tunes these. */
+/** The lowest confidence kept, per extractor. */
 export const THRESHOLDS: Readonly<Record<string, number>>;
 export const DEFAULT_THRESHOLD: 0.7;
 export const ITEM_KINDS: readonly string[];

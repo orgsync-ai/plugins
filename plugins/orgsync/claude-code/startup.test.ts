@@ -70,7 +70,7 @@ for (const surface of ["terminal", "desktop"] as const) {
     expect(await full.find({ type: "Text", text: /Expires/ })).toBeDefined();
     await startup.unmount(); await full.unmount();
   });
-  test(`the startup band on ${surface} shows the top attention item before the first Needs you item, and the pane lists them first (D-228)`, async ($, on) => {
+  test(`the startup band on ${surface} shows the top attention item before the first Needs you item, and the pane lists them first`, async ($, on) => {
     const w = world(on, surface);
     (w.body as Record<string, unknown>).attention = attentionFixture();
     await $.session.start({ cwd: "/project", surface, isInteractive: true }); await w.activate();

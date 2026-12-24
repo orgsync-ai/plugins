@@ -1,12 +1,12 @@
 // @ts-check
-// How often steering may speak (B1 §3.4): at most one hint a turn and three a session, never the same decision twice in a
+// How often steering may speak: at most one hint a turn and three a session, never the same decision twice in a
 // session, silence after the person overrides a differs hint, and a 7-day mute after "not relevant". Pure: callers keep the
 // ledger in session state and the mutes in per-person storage.
 
 export const BUDGET = Object.freeze({ perTurn: 1, perSession: 3, muteDays: 7 });
 
-/** `off` is the session's off-the-record marker (D-196 F5): while it is set, steering says nothing at all. `captureOff` is the same
- * marker for capture, and sticky (D-195): once the person goes off the record, nothing from the session is captured, earlier turns
+/** `off` is the session's off-the-record marker: while it is set, steering says nothing at all. `captureOff` is the same
+ * marker for capture, and sticky: once the person goes off the record, nothing from the session is captured, earlier turns
  * included, even after "back on the record", which resumes hints only. `forgets` counts the person's requests to forget it.
  * @typedef {{ turnId: string | null, turnHints: number, sessionHints: number, hinted: string[], overridden: string[], last: { kind: string, decisions: string[] } | null, off?: boolean, captureOff?: boolean, forgets?: number }} Ledger */
 /** @typedef {Record<string, number>} Mutes  sourceId → muted until, in ms */
@@ -32,7 +32,7 @@ export function spend(ledger, kind, ids) {
 }
 
 // The person's own words turn the session off the record, or back on. Only a prompt they typed counts. `/orgsync:capture off`
-// is the capture command's word for the same thing, and so are "don't save this" and "stop capturing" (D-195).
+// is the capture command's word for the same thing, and so are "don't save this" and "stop capturing".
 // The capture phrases end the sentence or name the conversation, so "don't save this file" or "stop capturing stdout" are code.
 const OFF = new RegExp(String.raw`\b(off the record|stop (the )?(orgsync )?hints|no (more )?(orgsync )?hints)\b|(^|\s)[/$]?orgsync:capture\s+off\b|` +
   String.raw`\b(?:do(?:n'?t|n’t| not) (?:save|capture|record) (?:this|that|it|any of (?:this|that|it))|stop (?:capturing|saving)(?: (?:this|it))?)` +

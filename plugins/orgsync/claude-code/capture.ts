@@ -11,7 +11,7 @@ import { captureSession } from "../local/capture-session.js";
 import { sha256Hex } from "../local/sha256.js";
 
 /**
- * B2 capture in Claude Code (D-195; D-196 F5 and spike S1 put it in the mod). Before compaction, after 30 idle minutes and, through
+ * Capture in Claude Code. Before compaction, after 30 idle minutes and, through
  * a detached worker, at the end of a session, the person's own model reads this session's redacted text (their words and Claude's,
  * never tool output) and proposes company decisions; the local gate drops the never-capture list and duplicates; what is left goes
  * to their private OrgSync queue through `submitDraft`, and only while OrgSync's `status` says capture is on for them. Never on
@@ -54,7 +54,7 @@ function save($: EngineInterface, fn: (c: OrgSyncCapture) => OrgSyncCapture): Pr
 }
 /** Whether this session is off the record: the person's own words (the steering ledger's sticky mark) or /orgsync:capture. */
 const offRecord = (data: OrgSyncData | null | undefined): boolean => !!data && (current(data).off || data.steering?.ledger.captureOff === true);
-/** The person's own private drafts the picture lists, which a new suggestion must not repeat (research B8 fix 1). */
+/** The person's own private drafts the picture lists, which a new suggestion must not repeat. */
 const draftTitles = (picture: OrgSyncPicture): string[] => picture.items.filter(i => i.section === "needs" && i.id.startsWith("draft:")).map(i => i.title);
 
 async function sessions($: EngineInterface): Promise<Record<string, Memory>> {
@@ -215,7 +215,7 @@ async function goOff($: EngineInterface, always: boolean): Promise<{ discarded: 
 }
 
 /**
- * At the end of a session no model call fits in its 1.5 seconds, half of which another mod already uses (spike S1): the text not
+ * At the end of a session no model call fits in its 1.5 seconds, half of which another mod may already use: the text not
  * yet read and a job go to the worker's folder, and the detached worker extracts with the person's own CLI. The next session
  * sends what it kept ({@link drain}).
  */

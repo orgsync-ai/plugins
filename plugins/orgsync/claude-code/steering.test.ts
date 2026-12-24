@@ -3,7 +3,7 @@ import type { Engine, On } from "claude-code/testing";
 import { sourceFixture, wire } from "./fixtures.js";
 import { world } from "./test-kit.js";
 
-// B1 steering in the mod (D-196 F5). The fixture picture is as of 2026-10-11, so "Free trial is 14 days" changed recently.
+// Steering in the mod. The fixture picture is as of 2026-10-11, so "Free trial is 14 days" changed recently.
 const DAY = 86_400_000;
 const entry = (sourceId: string, title: string, lastChangedAt = "2026-09-01T00:00:00.000Z", revision = 1) =>
   ({ sourceId, revision, title, knowledgeStatus: "accepted_decision", classification: null, area: null, tagIds: [], lastChangedAt });

@@ -1,7 +1,7 @@
 // @ts-check
-// D-195 capture, step 1 (plan B2 §4.5 step 4): the text an extractor may read. It keeps what the person and the assistant wrote and
+// Capture, step 1: the text an extractor may read. It keeps what the person and the assistant wrote and
 // drops everything else: tool results and tool inputs (a tool's name may stay, as `[tool: Name]`), thinking, attachments, images,
-// system reminders and injected context, `_meta` and `mcpMeta` (spike S1: Claude Code stores result `_meta` there, card tokens
+// system reminders and injected context, `_meta` and `mcpMeta` (Claude Code stores result `_meta` there, card tokens
 // included), compaction summaries and subagent turns. Dropping tool results is the main defence against prompt injection as well
 // as the main size cut. Secrets are masked. An unknown transcript format is refused, never guessed.
 import { CREDENTIAL_PATTERNS, LOCAL_SECRET_PATTERNS, MASK } from "./gate.js";

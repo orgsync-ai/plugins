@@ -1,7 +1,7 @@
 # Capture
 
 Capture keeps decisions the person makes with their AI as private suggestions in their own OrgSync queue, for them to
-share or drop; untouched ones are deleted after 7 days. It is an internal test, pending a lawyer's review. The first
+share or drop; untouched ones are deleted after 7 days. It runs only where OrgSync has turned it on. The first
 time OrgSync comes up in a conversation, `status`'s `capture` says whether it is on for them: follow the server's
 value, never assume one. No `capture` means none.
 

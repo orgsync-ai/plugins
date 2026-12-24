@@ -26,8 +26,8 @@ export const BUDGET: Readonly<{
 }>;
 export function emptyLedger(): Ledger;
 /**
- * `off` is the session's off-the-record marker (D-196 F5): while it is set, steering says nothing at all. `captureOff` is the same
- * marker for capture, and sticky (D-195): once the person goes off the record, nothing from the session is captured, earlier turns
+ * `off` is the session's off-the-record marker: while it is set, steering says nothing at all. `captureOff` is the same
+ * marker for capture, and sticky: once the person goes off the record, nothing from the session is captured, earlier turns
  * included, even after "back on the record", which resumes hints only. `forgets` counts the person's requests to forget it.
  */
 export type Ledger = {
