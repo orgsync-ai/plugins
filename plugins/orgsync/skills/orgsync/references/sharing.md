@@ -77,7 +77,8 @@ the person ticks them there, so pass neither. On `conflict_check_changed`, show 
 3. When the person said yes to your offer to share, that yes was to the offer, not the text: go straight to the
    preview message, which asks for one more yes, and ask nothing in between.
 4. Report `results` in one line ("Shared 3; 1 stayed private: too long"). A decline leaves them all private; never try
-   another route to share that revision. Some apps answer OrgSync's prompt on their own without showing it, so never say
+   another route to share that revision. When the prompt closed without an answer (`reason: "cancelled"`), the drafts are
+   saved and wait for the person: say so in one line and do not ask again yourself. Some apps answer OrgSync's prompt on their own without showing it, so never say
    the person declined: say OrgSync's prompt was declined. If they say they never saw a prompt, give them the AI apps
    settings link from `nextStep`, where they can switch this connection to confirm in the chat; share again only after
    they switch and ask. A publication is ready only when `status` with its `operationId` says so.

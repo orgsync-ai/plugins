@@ -52,11 +52,13 @@ colleagues by name or as "they", never with a pronoun guessed from their name. E
       one line: their AI keeps decisions from their work as private suggestions that only they see, deleted after 7
       days unless they share them. If `you` is `needs_notice`, it waits for their OK on their capture page (give the
       `settingsUrl`); if `on`, "off the record" stops it for a conversation. Never take their OK in chat.
-   3. **Keeping up to date:** a short brief when we start working (recommended), or only when I ask; and a day for the
-      weekly review.
+   3. **Keeping up to date:** a morning brief at 8:30 on working days, sent by this app, with any time or days they
+      prefer (recommended when this app can schedule); a short brief when we start working (recommended otherwise); or
+      only when I ask. And a day for the weekly review.
 4. **Keep the choices.** If this app remembers across chats, offer to save one note, after their yes only: their name,
    role and company, "for company topics, check OrgSync first", and the three choices; no company facts. Otherwise
-   follow them for this chat. A weekly reminder email is in OrgSync's web app under Settings, Account.
+   follow them for this chat. For a morning brief, set it up now as [Morning brief](../orgsync/references/morning-brief.md)
+   says; the schedule is this app's own, and they can change or stop it by asking. A weekly reminder email is in OrgSync's web app under Settings, Account.
 5. **Take the path that fits**, saying in one line what comes next; stop whenever they want.
    - **Owner or Decision approver of a company not yet covered** (below 6 of 8, or `coverage` absent): bring it in
      with /orgsync:import, starting from what this AI can reach, past chats included, and offer once to record the

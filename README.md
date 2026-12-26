@@ -91,6 +91,10 @@ sends to OrgSync.
 
 ## What's new
 
+- **0.29.0** (December 26, 2026). A short morning brief your AI can send before work, set up from
+  `/orgsync:get-started`. `/orgsync:today` keeps your first weekly priority in view and says when all is clear. After you
+  answer a teammate's question, your AI can offer to save it as a company decision, and one answer closes the question.
+  Before your yes, your AI shows everything it covers.
 - **0.28.1** (December 24, 2026). Clearer documentation and skill wording; no new commands.
 - **0.28.0** (December 18, 2026). `/orgsync:guide` fits its suggestions to your company's stage, and
   `/orgsync:get-started` can ask an Owner or Decision approver which stage fits. Your AI keeps cash, runway and revenue

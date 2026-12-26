@@ -132,7 +132,10 @@ explicit yes to the confirmation it returns. A message moves nothing: agreeing, 
    show it and ask once. Clearing someone else's blocker keeps its yes. A request they have not agreed to yet is not
    theirs to start: "I'll take it and start now" is one `agree` with `start` true, previewed for one yes, never a
    `start` on its own.
-4. When the person answers an information request, offer once, in one line, to share the answer with the company.
+4. When the person answers an information request, offer once, in one line, to save the answer as a company decision, so
+   nobody, the AI employee that asked included, has to ask again. On a yes, record it as /orgsync:decide describes. When
+   the preview's reason says the answer completes the request or also closes earlier questions from an AI employee, tell
+   them that, and which questions, before the yes.
 5. When the person agrees to a request, offer their own follow-ups as private to-dos (/orgsync:todo), such as a date to
    start or a check before it is due. They pick which; nothing is saved without their answer.
 6. **A changed source or goal.** When `followUps` name `source_changed` or `goal_changed`, say in one line which

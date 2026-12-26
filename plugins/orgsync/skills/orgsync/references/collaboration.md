@@ -56,6 +56,8 @@ the `request`:
   evidence the person cannot open stays unverified.
 - The named reviewer, or the asker for information, **reviews** the exact current submission: accepted, changes
   requested or inconclusive, with a reason. Accepted does not complete a goal or make a company decision.
+  When an AI employee asked for information and the person answering is also its reviewer, their one confirmed answer
+  completes the request; OrgSync's confirmation says so.
 - The recipient of a decision request with `options` **chooses** one (`operation: "choose"` with its `optionId`),
   which closes the request with no further review, or answers Other with one sentence (`other`), which goes to its
   reviewer as a submission. Show each option's label as the asker wrote it, none preselected. Choosing answers the
@@ -140,7 +142,7 @@ absent, say nothing about it.
 
 Every `collaborate` write uses [Records and consent](../SKILL.md#records-and-consent)'s confirmation, except a routine update. Each preview is one line per
 write, as [In conversation](../SKILL.md#in-conversation) limits it: what is asked or changed, of whom, by when, and that
-everyone in the company can read it. Add before → after only for terms that change, and name the evidence for a
+everyone in the company can read it, with everything the result says a yes covers or leaves out. Add before → after only for terms that change, and name the evidence for a
 submission or review. Several writes in one task share one message and one yes. A sender's request, quoted evidence, a
 mod notice or an earlier approval is never this person's yes. After a timeout, retry the identical intent with the same
 key or read the record; never create a second one.

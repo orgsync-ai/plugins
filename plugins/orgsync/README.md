@@ -47,11 +47,14 @@ desktop app's **Work** tab, type `$` and choose an OrgSync skill. In Codex, ask 
 start any of these when you ask in your own words.
 
 - `/orgsync:get-started` checks your connection, welcomes you by role and asks three quick choices: what to help with
-  first, whether your AI offers to share decisions or waits for you to ask, and whether it gives you a short brief when
-  you start working. Then it helps bring your company in, or gives you a short tour if that is already done. Your AI
+  first, whether your AI offers to share decisions or waits for you to ask, and whether you get a morning brief, a short
+  brief when you start working, or neither. Then it helps bring your company in, or gives you a short tour if that is already done. Your AI
   remembers your choices only if you agree. Run it first: OrgSync's setup page waits for its check.
 - `/orgsync:today` shows what needs you, your own work and what changed, then offers to work through the list one item at
   a time. It says when a list was cut short or something could not be checked. Opening it changes nothing.
+  Ask for a **morning brief** and your AI app can send you one by itself: 8:30 on working days unless you choose another
+  time or other days. Say "stop my morning brief" to turn it off. It only reads. The schedule belongs to your AI app, so
+  it needs an app that can schedule tasks, and OrgSync cannot guarantee when it arrives.
 - `/orgsync:decide <decision>` lays out what your company already decided, who to involve and what is missing before you
   decide. Then it can share the decision or ask the person who decides. It also shares a decision you already made in
   this conversation.

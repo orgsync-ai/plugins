@@ -1,7 +1,7 @@
 ---
 name: today
-description: Use when the person asks what needs them, what to do today, what changed, what's on their plate, or wants to work through their OrgSync items - requests, approvals, drafts, to-dos, weekly priorities.
-argument-hint: "[since, such as 'last Monday']"
+description: Use when the person asks what needs them, what to do today, what changed, what's on their plate, or wants to work through their OrgSync items - requests, approvals, drafts, to-dos, weekly priorities. Also when they want a scheduled morning brief, or to change its time or days or stop it.
+argument-hint: "[since, such as 'last Monday', or 'morning brief']"
 ---
 
 <!-- ground-rules -->
@@ -26,8 +26,23 @@ argument-hint: "[since, such as 'last Monday']"
 8. **Plain words.** Titles and names, never IDs or hashes; a colleague by name or as "they".
 <!-- /ground-rules -->
 
-Show the person what needs them and what changed, then help them act on it. A time to look back from, if given:
-$ARGUMENTS
+Show the person what needs them and what changed, then help them act on it. A time to look back from, or "morning
+brief", if given: $ARGUMENTS
+
+**Morning brief.** When this is their scheduled morning brief, or they want to see, set, change or stop one, follow
+[Morning brief](../orgsync/references/morning-brief.md) instead of the steps below. A scheduled run only reads. The
+whole brief has this shape and nothing else, one short line each, no title and no nested bullets:
+
+> Today: today's meetings, time and title
+> Needs you (3): the first two or three, named on this one line
+> Due today: what is due today
+> Missed: what is overdue
+> Olivia recommends: the first recommendation
+> Not checked: what could not be read
+
+Drop a line that would be empty; never write "no meetings" or "nothing overdue". Before you send it, delete every line that
+does not start with one of these six labels: drafts, goals, weekly priorities, meetings on other days, what changed this
+week and what you did not do never belong in it. The only other brief is that file's one-line all clear or could-not-read.
 
 Refer to colleagues by name or as "they", never with a pronoun guessed from their name: write "Eva reported it" or
 "they reported it", never "she", "he", "her", "his" or "him". Before answering, reread every line for those words and
@@ -56,19 +71,26 @@ Keep the reply to the brief, the list and short lines below it, as
    - **Your work** shows `yourWork`. **Olivia recommends** shows `recommends`. Match each row by ID
      to `needsYou.recommendations.items` for its reason, citations and notice. Include each steward finding's notice too.
      Neither changes the headline. Grouping never grants approval.
-   - Say how many rows each truncated group omitted using `omitted`. Where `coverage.unavailable` or `coverage.partial`
-     has entries, name what was checked and what was missing or incomplete. Say nothing needs them only with complete
-     coverage, no omissions, an empty Needs you and no AI employee blocked on or waiting for them.
+   - Say how many rows each truncated group omitted using `omitted`.
+   - **Gaps.** Each entry in `coverage.partial` is a gap. So is each entry in `coverage.unavailable`, except parts that
+     are absent without anything having failed: `queue` always (this list never holds it); `employees`,
+     `employeeApprovals`, `directionChanges` and `capture`; `approver` unless they are an Owner or Decision approver; and
+     `meetings` or `chats` when `list` does not offer that kind, or `chats` when `communication.messages` is false.
+     Never mention those. Name each gap in plain words, such
+     as "your to-dos couldn't be checked".
+   - **All clear.** With Needs you empty, nothing omitted from it and no AI employee blocked on or waiting for them, say
+     nothing needs them. With a gap, say "Nothing needs you in what I could check" and name the gap, never a plain all clear.
    - Show **Changed for you** from `changedForYou.count` and `changedForYou.items`, one line per returned change in
      order, including changes also on the list. Note truncation. Skip steps 3 to 5 and continue at step 6.
 
    **Only when `ranked` is absent**, use the following rules and steps 3 to 5. Start with one numbered list of at most seven things for them to do, built only from these
-   facts. When they ask what needs them and also ask you to act on some of it, still give the whole list first, then
+   facts. One of the seven places always belongs to their first weekly priority from `yourPriorities`, as its own numbered
+   line: with more than six other items, the lowest-ranked one moves below the list, never that priority. When they ask what needs them and also ask you to act on some of it, still give the whole list first, then
    that action below it, as step 6 describes:
    - **attention first**, when the picture has `attention`: what OrgSync's rules over its records flagged for them, no
      model judged it. Its items open the list, one line each with the reason in a few words, in this order:
      `blockingOthers` (someone has waited on them 48 hours or more: "Sam has waited on your answer for 3 days"),
-     `goalsAtRisk` (`reason` `check_in`: they marked it at risk; `behind`: key results trail the calendar;
+     `goalsAtRisk` (`reason` `check_in`: say "you marked it at risk", even when `staleDays` is set; `behind`: key results trail the calendar;
      `no_check_in`: no check-in for `staleDays` days and the date is near), then `readyForYou` (a request they sent came
      back, or an approver decided their suggested fix). Say what the records show, never why or whose fault. An item also
      on the queue appears once, here; the rest follow in the queue's order. An absent `attention` means this server does
@@ -161,6 +183,8 @@ Keep the reply to the brief, the list and short lines below it, as
      [managing sources](../orgsync/references/sources.md) describes;
    - their own private draft: share or discard, as [sharing](../orgsync/references/sharing.md) describes; captured
      items together, share all, pick or skip, as its Captured items section describes;
+   - their own suggested fix that waits for their answer (`kind: "proposal"`, `reason.code: "answer"`): share or discard, as
+     [managing sources](../orgsync/references/sources.md) describes;
    - their AI employee's approval request: approve or decline in OrgSync's prompt or on its approval page, and for an
      AI employee that needs them, pause it if they want; OrgSync cannot restart or see its computer. Follow
      [AI employees](../orgsync/references/ai-employees.md);
@@ -192,7 +216,8 @@ Keep the reply to the brief, the list and short lines below it, as
      `objectiveId`, a new `batchId`, and each item's `collaborationId`, `expectedRevision`, `submissionRevision` and their
      result on every current check as `checkResults`. OrgSync's preview lists each item and keeps apart any that changed,
      is flagged or has a check not passed; review those alone with `review`. An item with `flags`, or no `batchGroup`, is
-     always reviewed alone. Accepting together needs their explicit yes to that preview, never yours.
+     always reviewed alone. Until
+     they say yes, write "would be accepted", never "accepted". Accepting together needs their explicit yes to that preview, never yours.
    When they pick several changes, confirm them together as one yes, as [Records and consent](../orgsync/SKILL.md#records-and-consent) describes (one yes per task);
    a to-do change saves on their answer, without a preview, and so does their own `acknowledge` or `start`, `unblock`
    of a blocker they reported, or `link` to where their work lives, made only when they say so, as /orgsync:request describes. Offering an action is not

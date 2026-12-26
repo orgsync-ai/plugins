@@ -2,7 +2,7 @@
 // Steering on the person's machine: match a prompt, a reply or written text against the title-level decision
 // index, and say at most one factual line. Nothing here leaves the machine, holds a copy of the text or does I/O: the
 // Claude Code mod and the Codex hook pass the text in and keep the ledger, the mutes and the index themselves.
-import { STEERING_THRESHOLDS, assignClaims, factConflict, negationConflict, steeringStats, textFacts, topicMatch } from "./match.js";
+import { STEERING_THRESHOLDS, assignClaims, factConflict, negationConflict, steeringStats, textFacts, topicMatch, unstatedFacts } from "./match.js";
 import { steeringTerms } from "./terms.js";
 import { allowed, inTurn, spend } from "./budget.js";
 import { hintText } from "./hint.js";
@@ -49,13 +49,15 @@ export function matchText(input) {
     const learned = (input.learned?.[entry.sourceId] ?? []).map(fact => ({ ...fact, anchors: new Set(fact.anchors), sentence: "" }));
     return [{ entry, topic, title: new Set(steeringTerms(entry.title)), facts: [...textFacts(entry.title), ...learned] }];
   });
-  const assigned = assignClaims(textFacts(text), considered.map(item => ({ id: item.entry.sourceId, title: item.title, facts: item.facts })));
+  const claimed = textFacts(text);
+  const assigned = assignClaims(claimed, considered.map(item => ({ id: item.entry.sourceId, title: item.title, facts: item.facts })));
   /** @type {{ kind: Match["kind"], entry: IndexEntry, score: number, facts: Match["facts"] }[]} */
   const found = [];
   for (const { entry, topic, title, facts } of considered) {
     const accepted = entry.knowledgeStatus === "accepted_decision";
-    const conflict = accepted ? factConflict(assigned.get(entry.sourceId) ?? [], facts, title) : null;
-    const negation = !conflict && accepted && negationConflict(text, entry.title, topic.shared);
+    const differing = accepted ? factConflict(assigned.get(entry.sourceId) ?? [], facts, title) : null;
+    const conflict = differing && factConflict(assigned.get(entry.sourceId) ?? [], unstatedFacts(claimed, facts, title), title);
+    const negation = !differing && accepted && negationConflict(text, entry.title, topic.shared);
     const kind = conflict || negation ? "differs" : Date.parse(entry.lastChangedAt) >= recent ? "changed" : "related";
     if (input.event !== "prompt" && kind !== "differs") continue;
     found.push({ kind, entry, score: topic.score, facts: conflict ? { decided: factWords(conflict.decided), stated: factWords(conflict.claimed) } : {} });

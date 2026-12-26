@@ -167,6 +167,28 @@ export function factConflict(claimed, decided, topic) {
   return null;
 }
 
+/** A decided value the text only denies or leaves behind: "not $49", "instead of $49", "from $49 to $59". */
+const LEFT_BEFORE = /\b(?:not|never|no longer|instead of|rather than|than|from|was|were|normally|usually|old|earlier|previous|former|replac\w+|drop\w*)\s+(?:the\s+|our\s+|a\s+)?$/;
+const LEFT_AFTER = /^(?:\s+(?:a|per|each)\s+\w+)?,?\s+(?:to\s+[$€£]?\d|becomes?\b|is now\b|previously\b|before\b|until now\b)/;
+/** @param {Fact} claim */
+function plainlyStated(claim) {
+  const lower = claim.sentence.toLowerCase();
+  return [...lower.matchAll(/\d+(?:,\d{3})*(?:\.\d+)?/gu)].some(match => Number(match[0].replace(/,/g, "")) === claim.value
+    && !LEFT_BEFORE.test(lower.slice(Math.max(0, match.index - 32), match.index).replace(/[$€£]\s?$/u, "")) && !LEFT_AFTER.test(lower.slice(match.index + match[0].length)));
+}
+
+/** The decided facts a different number may contradict: all but those with one decided value that the text itself states about the same
+ * thing. Beside that value, another number (a total, a competitor's price, the price it replaced) may be right or wrong, which numbers
+ * alone cannot tell, so it is left to judgment.
+ * @param {readonly Fact[]} claimed @param {readonly Fact[]} decided @param {ReadonlySet<string>} topic @returns {Fact[]} */
+export function unstatedFacts(claimed, decided, topic) {
+  return decided.filter(fact => {
+    const same = decided.filter(other => other.unit === fact.unit && other.limit === fact.limit);
+    return same.some(other => other.value !== fact.value) || !claimed.some(claim => claim.unit === fact.unit && claim.limit === fact.limit && claim.value === fact.value
+      && [...claim.anchors].some(term => topic.has(term) || same.some(other => other.anchors.has(term))) && plainlyStated(claim));
+  });
+}
+
 /** Which matched decision each claimed fact is about. One that repeats a decision's value is about that decision, so it
  * contradicts no other; otherwise it is about the decisions whose titles the words around it cover best.
  * @param {readonly Fact[]} claimed @param {readonly { id: string, title: ReadonlySet<string>, facts: readonly Fact[] }[]} decisions

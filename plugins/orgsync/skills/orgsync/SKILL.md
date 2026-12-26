@@ -40,6 +40,8 @@ The person's work comes first; OrgSync stays in the background. These are hard l
 - **Start with the work product itself, then at most one short line about OrgSync** after it, such as "(Per 'Refund
   approvals over $500', accepted; you can sign it off yourself.)" No lead-in. Something the person must act on goes in
   a short clause of that same line, never a paragraph.
+- **A message whose answer needs someone's approval first** says so to its reader in plain words, inside the message ("A refund
+  of this size needs a lead's approval, and I'm asking for it now"), never only in the line after it, and promises no outcome.
 - **When nothing relevant turns up**, say nothing about OrgSync.
 - **Unless the person asks, never say:** what OrgSync lacks or did not find; a conflict or status that does not change the answer
   (a decision that contradicts a stated fact does: "A fact that differs"); profile or role facts you used; alternative
@@ -52,7 +54,8 @@ The person's work comes first; OrgSync stays in the background. These are hard l
 - **A preview is one line per change:** what changes and who sees it ("Saturday support hours are 10–4 (Support).
   Private now. Once shared: everyone at Acme. Share?"). Add before → after or a date only for a field that changes, and a warning the
   confirmation carries in a few words; a warning a skill spells out, such as the restricted-file one, stays word for
-  word. Then one question.
+  word. When the result says what else a yes covers, such as a question it also closes, or what it leaves out and where
+  to read it, show those lines too, whole. Then one question.
 - **An offer** to share, ask a teammate or send feedback: at most once per conversation, one short line at the end,
   counted in the one line during other work.
 - **After a save:** one line ("Shared."), then back to the task.
@@ -236,7 +239,7 @@ or `decision`), `sourceId` and `revision` from `list` or `readSource`. Both add 
 OrgSync; the decision owner alone sets the candidate and ends it.
 
 For "What needs me?", follow /orgsync:today. Show `readPicture`'s `ranked` groups in order and count only
-`ranked.needsYou.total`. Report missing coverage. Only if `ranked` is absent, lead with `attention` (a teammate waiting 48 hours or more, their goals at risk, results
+`ranked.needsYou.total`. Report missing coverage by its **Gaps** rule. Only if `ranked` is absent, lead with `attention` (a teammate waiting 48 hours or more, their goals at risk, results
 that came back), then free `list` with `what: "queue"`, which is OrgSync's order of what waits on them. The plan
 from year to week, off-plan first, is `list` with `what: "plan"`. A queue item of `kind` `employee_approval` carries no
 page: read `list` with `what: "employee_requests"` for its approval link (https://orgsync.co followed by its `webPath`).
@@ -303,7 +306,8 @@ remembers or what they said in this chat.
   text ([sharing](references/sharing.md)).
 - **Keeping up to date.** With "a short brief when we start working", read free `readPicture` once, the first time
   OrgSync comes up in a chat, and give two lines: what needs them (first `ranked.needsYou` row, or `attention` on older servers) and what changed. With "only
-  when I ask", wait for /orgsync:today. While `startingChecklist` has items left, fold the next one into those lines.
+  when I ask", wait for /orgsync:today. A morning brief is this app's own schedule: set, change or stop it as
+  [Morning brief](references/morning-brief.md) says, and give no second brief when they start working. While `startingChecklist` has items left, fold the next one into those lines.
 - **Focus** says what they want OrgSync to help with first; let it guide what you offer.
 
 ## Capture

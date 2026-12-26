@@ -16,6 +16,11 @@ sources) and `list` with `what: "decisions"` (`view: "mine"` for their own), the
   active tags (`[]` clears them) and show the change by label. To tag an existing decision, suggest a fix that keeps
   its text and changes only `tagIds`. A fix may carry a new `title`. Name up to 5 other sources it replaces
   in `replaces`, at their current `revision`. Show both. Nothing changes until an approver accepts it.
+- **A suggestion that waits for its person.** When OrgSync's prompt closes without an answer, the suggestion stays
+  private and waits for them; do not ask again yourself. When they come back to it, find it with `list`,
+  `what: "proposals"`, `view: "mine"` (`proposalStatus: "draft"`), show it, then `proposeCorrection` with its same
+  source, `baseRevision`, text, tags and reason so OrgSync asks them, or `discard` it. An Owner or Decision approver may add
+  `decision: "accept"`; OrgSync asks about that same suggestion and makes no second one.
 - **Take back a suggestion.** Find it with `list`, `what: "proposals"`, `view: "mine"`, then `discard` with
   its `proposalId` and `revision`. It works until someone decides it.
 - **Accept, question or withdraw** (Owners and Decision approvers). `decide` with `operation: "status"`, the expected
