@@ -3,7 +3,8 @@ import type { Engine, On } from "claude-code/testing";
 import { AS_OF, wire } from "./fixtures.js";
 import { band, world } from "./test-kit.js";
 import { captureSession } from "../local/capture-session.js";
-import { toSubmission } from "../local/capture.js";
+import { offTheRecordIn, submissionsFromAnswer, toSubmission } from "../local/capture.js";
+import { SECRET_PATTERNS, redactMessages } from "../local/redact.js";
 
 // Capture in the mod. The session's words reach the person's model only redacted; tool output, a secret and a
 // canary never do, and nothing of the conversation is kept in state or storage.
@@ -28,7 +29,7 @@ const base = { session_id: "conversation-a", transcript_path: "/t", cwd: "/proje
 type Calls = { tool: string; args: Record<string, unknown> }[];
 const ROOT = "/Users/sam/.claude/plugins/data/orgsync-orgsync/orgsync/capture";
 function setup(on: On, options: { capture?: Record<string, unknown> | null; status?: string; answer?: string; messages?: unknown[]; submit?: unknown;
-  files?: Record<string, string> } = {}) {
+  files?: Record<string, string>; failing?: "status" | "submitDraft"; connected?: string } = {}) {
   const calls: Calls = [], prompts: { model: string; prompt: string }[] = [], reads = { messages: 0 }, stored: unknown[] = [];
   // The worker's folder in memory: what the mod writes, lists, reads and removes, and every command it starts.
   const files: Record<string, string> = { ...options.files }, writes: string[] = [], runs: string[][] = [];
@@ -43,11 +44,12 @@ function setup(on: On, options: { capture?: Record<string, unknown> | null; stat
     return { value: { exitCode: 0, stdout: "", stderr: "" } };
   });
   const settingsUrl = "https://orgsync.co/c/company-a/capture";
-  on("mcp.call", { tool: "status" }, ($, e) => { calls.push({ tool: "status", args: e.args ?? {} }); return { value: wire({ status: "connection", requestId: "s", connectionId: "c", credentialId: "k",
-    companyId: "company-a", personId: "person-a", personName: "Sam", companyName: "Acorn", permissionProfile: "owner", verification: "current_credential_identity_and_company_binding",
+  on("mcp.call", { tool: "status" }, ($, e) => { calls.push({ tool: "status", args: e.args ?? {} }); if (options.failing === "status") throw new Error("fetch failed"); return { value: wire({ status: "connection", requestId: "s", connectionId: "c", credentialId: "k",
+    companyId: options.connected ?? "company-a", personId: "person-a", personName: "Sam", companyName: "Acorn", permissionProfile: "owner", verification: "current_credential_identity_and_company_binding",
     verifiedAt: AS_OF, expiresAt: AS_OF, contribution: "not_tracked", citedRetrieval: "not_tracked",
     capture: { company: "on", you: options.status ?? "on", pausedUntil: options.status === "paused" ? AS_OF : null, noticeVersion: "capture-notice-v1", settingsUrl } }) }; });
-  on("mcp.call", { tool: "submitDraft" }, ($, e) => { calls.push({ tool: "submitDraft", args: e.args ?? {} }); return { value: wire(options.submit ?? { status: "draft_submitted", requestId: "d",
+  on("mcp.call", { tool: "submitDraft" }, ($, e) => { calls.push({ tool: "submitDraft", args: e.args ?? {} }); if (options.failing === "submitDraft") throw new Error("fetch failed");
+    return { value: wire((typeof options.submit === "function" ? options.submit(e.args ?? {}) : options.submit) ?? { status: "draft_submitted", requestId: "d",
     draftId: `draft-${calls.length}`, revision: 1, payloadHash: "a".repeat(64), approvalDeferred: true, expiresAt: AS_OF, operationId: null, captureSession: (e.args?.capture as { session?: string })?.session }) }; });
   on("mcp.call", { tool: "discard" }, ($, e) => { calls.push({ tool: "discard", args: e.args ?? {} }); return { value: wire({ status: "capture_session_forgotten", requestId: "f",
     captureSession: e.args?.captureSession, discarded: 1, stillShared: [] }) }; });
@@ -92,6 +94,172 @@ test("before compaction, only the session's redacted words reach the model, and 
   for (const kept of [JSON.stringify(w.data), JSON.stringify(stored)]) for (const text of ["enterprise quote", "Sam's sign-off", "CANARY"]) expect(kept).not.toContain(text);
   expect(JSON.stringify(stored)).not.toContain("conversation-a");
   expect(JSON.stringify(stored)).toContain(SESSION);
+});
+
+// Terminal text as a person pastes it: a colour, a link, a window title, a cursor move cut off at the line's end, and a bell.
+const E = "\u001b", PASTED = `We agreed: ${E}[1;31mevery enterprise quote${E}[0m over $20,000 needs ${E}]8;;https://x.test${E}\\Sam's sign-off${E}]8;;${E}\\ before it goes out.${E}]0;build${"\u0007"} From November.${"\u0007"}${E}[2`;
+const CODES = /[\u0000-\u0008\u000e-\u001f\u007f-\u009f]|\[1;31m|\[0m|\]8;;|\]0;|x\.test/;
+test("terminal codes in pasted text are stripped whole, so the draft is saved, and a key split by one is still masked", async ($, on) => {
+  const key = `${SECRET.slice(0, 20)}${E}[0m${SECRET.slice(20)}`;
+  const { w, calls, prompts } = setup(on, { messages: [{ role: "user", text: `${PASTED}\nThe CRM key is ${key} if you need it. ${"We talked it through with the whole sales team. ".repeat(5)}`, toolUses: [] }],
+    answer: JSON.stringify({ items: [{ ...ITEM, title: `${E}[1m${ITEM.title}${E}[0m`, excerpts: [`${E}[1;31mevery enterprise quote${E}[0m over $20,000 needs Sam's sign-off before it goes out.`] }] }) });
+  await start($, w); await compact($, w);
+  expect(prompts[0]!.prompt.replace(/ +/g, " ")).toContain("We agreed: every enterprise quote over $20,000 needs Sam's sign-off before it goes out. From November.");
+  expect(prompts[0]!.prompt).not.toMatch(CODES);
+  expect(prompts[0]!.prompt).not.toContain("CANARYSECRET");
+  const sent = calls.filter(c => c.tool === "submitDraft").map(c => c.args);
+  expect(sent.length).toBe(1);
+  expect(sent[0]!.title).toBe(ITEM.title);
+  expect(sent[0]!.excerpts).toEqual([{ text: "every enterprise quote over $20,000 needs Sam's sign-off before it goes out." }]);
+});
+
+// Made-up keys, never written whole here. 0.29.0 masked each of the first group; the second group it did not.
+const KEY = ["sk", "live_FAKEfake0123456789abcd"].join("-"), AWS = ["AK", "IAFAKEFAKEFAKE1234"].join(""), GH = ["gh", "p_", "FAKEfake01".repeat(3), "abcdef"].join(""), MAPS = ["AI", "za", "F".repeat(35)].join("");
+const LINK = `${E}]8;;https://x.test${E}\\`, C1 = (code: number) => String.fromCharCode(code);
+const SPLIT: Record<string, [string, string]> = {
+  "an AWS key before a NUL and the next variable": [`ID=${AWS}\0AWS_REGION=us-east-1`, AWS], "a GitHub key before a NUL": [`GH=${GH}\0NODE_ENV=production`, GH], "a Google key before a NUL": [`MAPS=${MAPS}\0PATH=/bin`, MAPS],
+  "a NUL before a key": [`prod\0${KEY}`, KEY], "a bell before a key": [`done\u0007${KEY}`, KEY], "U+001F before a key": [`done\u001f${KEY}`, KEY], "U+0085 before a key": [`done${C1(0x85)}${KEY}`, KEY],
+  "a bell before a card number": ["card\u00074242 4242 4242 4242", "4242 4242 4242"], "a bell before a social security number": ["id\u0007123-45-6789", "45-6789"], "a link's start before a key": [`key${LINK}${AWS}${E}]8;;${E}\\`, AWS],
+  "a stray escape before a key": [`${E}${KEY}`, KEY.slice(1)], "a stray escape before an AWS key": [`${E}${AWS}`, AWS.slice(1)], "a colour around a key": [`${E}[32m${KEY}${E}[0m`, KEY],
+  "a cursor move as a space": [`token${E}[5C${KEY}`, KEY], "a column move as a space": [`API${E}[20G${AWS}`, AWS], "an 8-bit colour before a key": [`${C1(0x9b)}32m${KEY}${C1(0x9b)}0m`, KEY], "an 8-bit colour inside a key": [KEY.replace("Ef", `E${C1(0x9b)}0mf`), KEY],
+  "a colour inside a key": [KEY.replace("Ef", `E${E}[0mf`), KEY], "a colour cut off before a key": [`${E}[1;31${KEY}`, KEY.slice(1)], "a code cut off before an AWS key": [`${E}[${AWS}`, AWS.slice(1)], "a colour cut off inside a key": [`x\0${AWS.slice(0, 3)}${E}[1;31${AWS.slice(3)}`, AWS.slice(4)],
+  "a key overprinted in bold": [[...KEY].map(c => `${c}\b${c}`).join(""), "FAKE"], "a key corrected with a backspace": [KEY.replace("Ef", "X\bEf"), KEY], "an AWS key after a NUL with letters straight after it": [`prod\0${AWS}abc`, AWS],
+  "a Google key after a NUL with letters straight after it": [`prod\0${MAPS}abc`, MAPS], "a zero-width space inside a key": [KEY.replace("Ef", "E\u200bf"), KEY], "a soft hyphen inside an AWS key": [AWS.replace("EF", "E\u00adF"), AWS],
+  "joiners all through a key": [[...GH].join("\u200d"), GH], "tag letters inside a Google key": [MAPS.replace("AIza", "AI\u{E0061}za"), MAPS],
+  "unseen characters inside and on both sides of a key": [`x\u200b${AWS.replace("EF", "E\u2060F")}\u200babc`, AWS], "a zero-width space inside a card number": ["card 4242 42\u200b42 4242 4242", "4242 4242 4242"],
+  "a word joiner inside a social security number": ["id 123-45\u2060-6789", "45-6789"], "a zero-width space for the space after password": ["password\u200bFAKEvalue1234", "FAKEvalue1234"],
+  "a colour and a zero-width space inside a key": [KEY.replace("Ef", `E${E}[0mf`).replace("67", "6\u200b7"), KEY], "a link's start and a colour inside": [`key${LINK}${KEY.replace("Ef", `E${E}[0mf`)}`, KEY]
+};
+const around = (text: string) => `We agreed that every production deploy uses this account key: ${text} and Finance reviews it monthly.`;
+const letters = (text: string) => text.replace(/[^A-Za-z0-9]/g, "");
+for (const [name, [text, secret]] of Object.entries(SPLIT)) test(`no part of a secret leaves: ${name}`, async ($, on) => {
+  const quote = around(text), session = captureSession("conversation-x"), created = new Date(0).toISOString();
+  const read = redactMessages([{ role: "user", text: quote }]).text;
+  expect(read).toContain("[secret]");
+  expect(letters(read)).not.toContain(letters(secret));
+  expect(read).not.toMatch(CODES);
+  // Quoted as the model read it, or as an earlier version left it with its codes: the gate drops the item.
+  const item = { ...ITEM, title: "Production deploys use this account key", summary: "Every production deploy uses this account key and Finance reviews it monthly." };
+  for (const [source, excerpt] of [[read, read.replace("Person: ", "")], [`Person: ${quote}`, quote]] as const) expect(submissionsFromAnswer({ source, surface: "claude_code", extractor: "cc-1", trigger: "idle", session,
+    date: 0, answer: JSON.stringify({ items: [{ ...item, excerpts: [excerpt] }] }) }).submissions).toEqual([]);
+  const args = toSubmission({ ...item, excerpts: [quote] } as Parameters<typeof toSubmission>[0], { surface: "claude_code", extractor: "cc-1", trigger: "session_end", session, date: created });
+  const { w, calls } = setup(on, { files: { [`${ROOT}/outbox/${session}.0000000000000001.json`]: JSON.stringify({ version: 1, kind: "submit", surface: "claude_code", session, companyId: "company-a", createdAt: created, arguments: args }) } });
+  await start($, w); for (let i = 0; i < 10; i++) await w.clock.settle();
+  expect(calls.filter(c => c.tool === "submitDraft")).toEqual([]);
+});
+
+test("what a terminal showed is kept: words after an unfinished or 8-bit-ended title, a corrected number, and digits in colour", () => {
+  const shown = (text: string) => redactMessages([{ role: "user", text }]).text.replace("Person: ", "");
+  expect(shown(`${E}]0;build We agreed prices rise.\nNext line`)).toBe("]0;build We agreed prices rise.\nNext line");
+  expect(shown(`${E}PWe agreed prices rise.`)).toBe("PWe agreed prices rise.");
+  expect(shown(`${E}]0;title${C1(0x9c)}We agreed prices rise.`)).toBe("We agreed prices rise.");
+  expect(shown("50%\b\b\b60% W\bWe")).toBe("60% We");
+  expect(shown(`${E}[32mCall 555 123 4567 about order 1234567890123${E}[0m`)).toBe("Call 555 123 4567 about order 1234567890123");
+});
+
+test("a secret longer than the lengths the patterns look over is masked, not let through", () => {
+  const long = (length: number) => "Q7x2Mk9dW4pZ8rTvB3nYc6LhJ5gF1sUeKo".repeat(Math.ceil(length / 34)).slice(0, length);
+  for (const [secret, rest] of [[`postgres://bob:${long(3000)}@db.test/x`, ""], [`https://${long(600)}:x@git.test/a`, ""], [`password ${"a".repeat(600)}7`, ""], [`passphrase is ${"a".repeat(600)}7`, ""],
+    [`\0postgres://bob:${long(3000)}@db.test/x`, " "], [`x\u200bpostgres://bob:${long(600)}@db.test/x`, ""], [`${"x".repeat(70)}://bob:${long(12)}@db.test/x`, "xxxxx"]])
+    expect(redactMessages([{ role: "user", text: `We use ${secret} here` }]).text).toBe(`Person: We use ${rest}[secret] here`);
+});
+
+test("characters nobody can see stay where writing needs them", () => {
+  for (const text of ["The 👨\u200d👩\u200d👧 plan is ❤\ufe0f at $30 a seat", "می\u200cخواهیم قیمت را بالا ببریم", "co\u00adoperation on task-management-for-teams", "Call\u2060 555-123-4567"])
+    expect(redactMessages([{ role: "user", text }]).text).toBe(`Person: ${text}`);
+});
+
+test("a turn over the limit is left out whole but still heard, and old turns go in halves so the text keeps its beginning", () => {
+  const read = (texts: string[]) => redactMessages(texts.map(text => ({ role: "user", text }))).text;
+  expect(read(["We agreed.", "word ".repeat(41_000), "Prices rise."])).toBe("Person: We agreed.\n\nPerson: Prices rise.");
+  expect(offTheRecordIn([{ role: "user", text: `This is off the record. ${"word ".repeat(41_000)}` }])).toBe(true);
+  // As much again of what a command printed, which is not the person's.
+  expect(offTheRecordIn([{ role: "user", text: `This is off the record. <system-reminder>${"word ".repeat(220_000)}</system-reminder>` }])).toBe(true);
+  const turns = Array.from({ length: 14 }, (_, i) => `Turn ${i}. ${"word ".repeat(19_990)}`), starts = turns.map((_, i) => read(turns.slice(0, i + 1)).slice(0, 15));
+  expect(new Set(starts.slice(0, 10))).toEqual(new Set(["Person: Turn 0."]));
+  expect(new Set(starts.slice(10))).toEqual(new Set(["Person: Turn 6."]));
+  expect(submissionsFromAnswer({ source: `Person: ${DECISION}`, surface: "claude_code", extractor: "cc-1", trigger: "idle", session: captureSession("x"), date: 0,
+    answer: JSON.stringify({ items: [{ ...ITEM, summary: "\0a".repeat(100_001) }] }) }).submissions).toEqual([]);
+});
+
+test("long texts without a space are read in time that grows with their length", () => {
+  // The three shapes with a part that had no length of its own have one here.
+  expect(SECRET_PATTERNS.filter(({ source }) => /\{0,64\}:|\{0,512\}\[/.test(source)).length).toBe(3);
+  for (const unit of ["\0password=aaaaaaa", `${E}[0msk-aaaaaaaaaaaaaaaaaaa`, "\u200bpassword=aaaaaaa", "a-", "\0eyJaaaaaaaa.", "a://b:"]) {
+    const from = performance.now();
+    redactMessages([{ role: "user", text: unit.repeat(Math.floor(199_000 / unit.length)) }]);
+    expect(performance.now() - from).toBeLessThan(10_000);
+  }
+});
+
+for (const failing of ["status", "submitDraft"] as const) test(`an item captured while ${failing} cannot be reached waits for the next session`, async ($, on) => {
+  const { w, files, stored } = setup(on, { failing }); await start($, w); await compact($, w);
+  const kept = Object.entries(files).filter(([path]) => path.includes("/outbox/"));
+  expect(kept.length).toBe(1);
+  expect(kept[0]![0]).toMatch(/\/outbox\/cs1_[a-f0-9]{64}\.[a-f0-9]{16}\.json$/);
+  expect(JSON.parse(kept[0]![1])).toMatchObject({ version: 1, kind: "submit", surface: "claude_code", arguments: { title: ITEM.title, capture: { trigger: "pre_compact" } } });
+  // A lost answer may mean a saved draft, so going off the record still asks OrgSync to forget.
+  expect(stored.some(value => Object.values((value ?? {}) as Record<string, { sent?: number }>).some(m => m.sent === 1))).toBe(failing === "submitDraft");
+});
+
+for (const failing of ["status", "submitDraft"] as const) for (const kind of ["item", "answer"]) test(`a waiting ${kind} stays when ${failing} cannot be reached`, async ($, on) => {
+  const other = captureSession("conversation-n"), created = new Date(0).toISOString(), path = `${ROOT}/outbox/${other}.0000000000000001.json`, id = `${other}.1-end`;
+  const files: Record<string, string> = kind === "item" ? { [path]: JSON.stringify({ version: 1, kind: "submit", surface: "claude_code", session: other, companyId: "company-a", createdAt: created,
+    arguments: toSubmission(ITEM as Parameters<typeof toSubmission>[0], { surface: "claude_code", extractor: "cc-1", trigger: "session_end", session: other, date: created }) }) }
+    : { [`${ROOT}/jobs/${id}.answered.json`]: JSON.stringify({ companyId: "company-a", createdAt: created }), [`${ROOT}/work/${id}/answer.txt`]: ANSWER, [`${ROOT}/work/${id}/source.txt`]: `Person: ${DECISION}` };
+  const { w, calls, files: left } = setup(on, { files, failing }); await start($, w); for (let i = 0; i < 10; i++) await w.clock.settle();
+  expect(calls.at(-1)?.tool).toBe(failing); // It was tried.
+  expect(Object.keys(left).sort()).toEqual(Object.keys(files).sort());
+  expect(w.data?.capture?.refused ?? 0).toBe(0);
+});
+
+test("what is captured while the connection is another company's waits, and is sent only to its own", async ($, on) => {
+  const { w, calls, files } = setup(on, { connected: "company-b" }); await start($, w); await compact($, w);
+  expect(calls.filter(c => c.tool === "submitDraft")).toEqual([]);
+  const kept = Object.entries(files).filter(([path]) => path.includes("/outbox/"));
+  expect(kept.map(([, text]) => JSON.parse(text).companyId)).toEqual(["company-a"]);
+});
+
+test("waiting items go to no company but their own, and one that names none is dropped", async ($, on) => {
+  const other = captureSession("conversation-c"), created = new Date(0).toISOString(), args = toSubmission(ITEM as Parameters<typeof toSubmission>[0], { surface: "claude_code", extractor: "cc-1", trigger: "session_end", session: other, date: created });
+  const item = (hex: number) => `${ROOT}/outbox/${other}.000000000000000${hex}.json`, job = (n: number) => `${ROOT}/jobs/${other}.${n}-end.answered.json`, entry = { version: 1, kind: "submit", surface: "claude_code", session: other, createdAt: created, arguments: args };
+  const work = Object.fromEntries([1, 2].flatMap(n => [[`${ROOT}/work/${other}.${n}-end/answer.txt`, ANSWER], [`${ROOT}/work/${other}.${n}-end/source.txt`, `Person: ${DECISION}`]]));
+  const { w, calls, files } = setup(on, { files: { [item(1)]: JSON.stringify({ ...entry, companyId: "company-b" }), [item(2)]: JSON.stringify(entry),
+    [job(1)]: JSON.stringify({ companyId: "company-b", createdAt: created }), [job(2)]: JSON.stringify({ createdAt: created }), ...work } });
+  await start($, w); for (let i = 0; i < 10; i++) await w.clock.settle();
+  expect(calls.map(c => c.tool)).toEqual(["status"]);
+  expect(Object.keys(files).filter(path => /\/(outbox|jobs)\//.test(path)).sort()).toEqual([job(1), item(1)].sort());
+});
+
+test("a job that has to wait counts what OrgSync refused only once it is through", async ($, on) => {
+  const other = captureSession("conversation-r"), created = new Date(0).toISOString(), id = `${other}.1-end`, refund = "Refunds over 500 dollars need finance approval.";
+  const files = { [`${ROOT}/jobs/${id}.answered.json`]: JSON.stringify({ companyId: "company-a", createdAt: created }), [`${ROOT}/work/${id}/source.txt`]: `Person: ${DECISION} ${refund}`,
+    [`${ROOT}/work/${id}/answer.txt`]: JSON.stringify({ items: [ITEM, { ...ITEM, title: "Refunds over 500 dollars need finance", summary: refund, excerpts: [refund] }] }) };
+  const { w, calls, files: left } = setup(on, { files, submit: (args: Record<string, unknown>) => ({ status: "error", requestId: "d", code: /Refund/.test(String(args.title)) ? "capture_limit_reached" : "invalid_action", message: "No." }) });
+  await start($, w); for (let i = 0; i < 10; i++) await w.clock.settle();
+  expect(calls.filter(c => c.tool === "submitDraft").length).toBe(2);
+  expect(Object.keys(left).sort()).toEqual(Object.keys(files).sort());
+  expect(w.data?.capture?.refused ?? 0).toBe(0);
+});
+
+test("an item OrgSync refuses for good is said once, without its text", async ($, on) => {
+  const { w, stored } = setup(on, { submit: { status: "error", requestId: "d", code: "invalid_action", message: "It holds characters nobody can see." } }); await start($, w);
+  await compact($, w);
+  const run = () => $.command.run({ command: "orgsync:capture", args: "", origin: { kind: "composer" }, presentation: { columns: 80, isFullscreen: false } });
+  const ui = await $.ui.mount({ plugin: "orgsync", surface: "terminal", component: "AbovePrompt", props: band });
+  expect(await ui.find({ type: "Text", text: "1 captured item wasn't saved · /orgsync:capture" })).toBeDefined();
+  await ui.unmount();
+  expect(JSON.stringify(w.data)).not.toContain("sign-off");
+  expect(await run()).toEqual({ text: "Capture on · /orgsync:capture off. OrgSync refused the text of 1 captured item, so it wasn't saved. To keep a decision, use /orgsync:decide." });
+  expect(await run()).toEqual({ text: "Capture on · /orgsync:capture off" });
+  // Kept on this computer until told, so the next session says it when this one ended first.
+  expect(stored.filter(value => typeof value === "number")).toEqual([1, 0]);
+});
+
+test("what an earlier session was not told of is said in the next one", async ($, on) => {
+  on("store.get", { key: /^capture:v1:refused$/ }, () => ({ value: 2 }));
+  const { w } = setup(on); await start($, w); for (let i = 0; i < 10; i++) await w.clock.settle();
+  expect(w.data?.capture?.refused).toBe(2);
 });
 
 test("a second run reads only what came after the first, and nothing short or already read reaches the model", async ($, on) => {
@@ -210,7 +378,7 @@ test("at session end only the unread redacted text and a job go to the worker's 
   expect(source).toContain("within one business day");
   for (const hidden of ["enterprise quote over $20,000 needs Sam's sign-off before", "CANARY", "conversation-a"]) expect(source).not.toContain(hidden);
   expect(files[`${ROOT}/work/${id}/prompt.txt`]).toContain("BEGIN CONVERSATION");
-  expect(JSON.parse(files[job]!)).toMatchObject({ version: 1, surface: "claude_code", session: SESSION, trigger: "session_end", model: "sonnet", queuedTitles: ["Support hours"] });
+  expect(JSON.parse(files[job]!)).toMatchObject({ version: 1, surface: "claude_code", session: SESSION, trigger: "session_end", companyId: "company-a", model: "sonnet", queuedTitles: ["Support hours"] });
   expect(runs[0]).toEqual(["/bin/sh", "-c", 'umask 077 && mkdir -p "$1/jobs" "$1/work/$2"', "sh", ROOT, id]);
   expect(runs[1]!.slice(0, 3)).toEqual(["/bin/sh", "-c", 'umask 077 && nohup /bin/sh "$1" "$2" >/dev/null 2>&1 </dev/null &']);
   expect(runs[1]![4]!.endsWith("/worker/worker.sh")).toBe(true);
@@ -219,7 +387,7 @@ test("at session end only the unread redacted text and a job go to the worker's 
 
 test("at the next session the worker's items are gated again, sent through the person's own connection, and finished entries removed", async ($, on) => {
   const created = new Date(0).toISOString(), other = captureSession("conversation-z");
-  const entry = (item: typeof ITEM, at = created) => JSON.stringify({ version: 1, kind: "submit", surface: "claude_code", session: other, createdAt: at,
+  const entry = (item: typeof ITEM, at = created) => JSON.stringify({ version: 1, kind: "submit", surface: "claude_code", session: other, companyId: "company-a", createdAt: at,
     arguments: toSubmission(item, { surface: "claude_code", extractor: "cc-1", trigger: "session_end", session: other, date: at }) });
   const health = { ...ITEM, title: "Afternoon cover for Priya", summary: "Sam covers Priya's afternoon queue while she recovers from surgery.", excerpts: ["while she recovers from surgery"] };
   const files = { [`${ROOT}/outbox/${other}.0000000000000001.json`]: entry(ITEM), [`${ROOT}/outbox/${other}.0000000000000002.json`]: entry(health),
@@ -240,9 +408,20 @@ test("at the next session the worker's items are gated again, sent through the p
     drafts: [{ key: "cap1:0000000000000001ffff", draftId: expect.stringMatching(/^draft-\d+$/) }, { key: "cap1:0000000000000009ffff", draftId: null }] });
 });
 
+test("a waiting item left with terminal codes is stripped before it is sent, and one OrgSync refuses for good leaves the outbox", async ($, on) => {
+  const other = captureSession("conversation-y"), created = new Date(0).toISOString(), path = `${ROOT}/outbox/${other}.0000000000000001.json`;
+  const args = toSubmission(ITEM, { surface: "claude_code", extractor: "cc-1", trigger: "session_end", session: other, date: created });
+  const { w, calls, files: left } = setup(on, { files: { [path]: JSON.stringify({ version: 1, kind: "submit", surface: "claude_code", session: other, companyId: "company-a", createdAt: created,
+    arguments: { ...args, summary: `${E}[32m${args.summary}${E}[0m` } }) }, submit: { status: "error", requestId: "d", code: "invalid_action", message: "No." } });
+  await start($, w); for (let i = 0; i < 10; i++) await w.clock.settle();
+  expect(calls.filter(c => c.tool === "submitDraft").map(c => c.args.summary)).toEqual([ITEM.summary]);
+  expect(Object.keys(left)).toEqual([]);
+  expect(w.data?.capture?.refused).toBe(1);
+});
+
 test("nothing waiting is sent while OrgSync says capture is off, and it stays for a later session", async ($, on) => {
   const other = captureSession("conversation-z"), created = new Date(0).toISOString(), path = `${ROOT}/outbox/${other}.0000000000000001.json`;
-  const files = { [path]: JSON.stringify({ version: 1, kind: "submit", surface: "claude_code", session: other, createdAt: created,
+  const files = { [path]: JSON.stringify({ version: 1, kind: "submit", surface: "claude_code", session: other, companyId: "company-a", createdAt: created,
     arguments: toSubmission(ITEM, { surface: "claude_code", extractor: "cc-1", trigger: "session_end", session: other, date: created }) }) };
   const { w, calls, files: left } = setup(on, { files, status: "off" }); await start($, w);
   for (let i = 0; i < 10; i++) await w.clock.settle();

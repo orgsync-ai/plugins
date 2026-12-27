@@ -75,6 +75,8 @@ export type OrgSyncCapture = {
   /** How many of the person's requests to forget this session (the steering ledger's `forgets`) the mod has carried out. */
   forgotten?: number;
   you: OrgSyncCaptureState["you"] | null;
+  /** How many captured items OrgSync refused for good since the person was last told; never what they said. */
+  refused?: number;
 };
 export type OrgSyncData = {
   runtime: OrgSyncRuntime | null;

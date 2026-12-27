@@ -1,3 +1,18 @@
+/** The secret shapes, with a length for the parts that could otherwise run to the end of a long text from every place in it. */
+export const SECRET_PATTERNS: readonly RegExp[];
+/** The most characters read of one turn's own words, and of the turns one capture reads. */
+export const READ_LIMITS: Readonly<{
+    turn: number;
+    capture: number;
+}>;
+/** What the person said in a turn, for their words about the record only: heard in a turn too long to capture too, and never sent. @param {string} text */
+export function spokenText(text: string): string;
+/**
+ * A text as the terminal showed it, with no escape sequence or stray control character left, and `[secret]` for every secret in it.
+ * A text without any comes back as it is: `maskSecrets` or the gate reads it next.
+ * @param {string} text
+ */
+export function stripTerminal(text: string): string;
 /** Masks credential shapes and Luhn-valid card numbers with `[secret]`. @param {string} text */
 export function maskSecrets(text: string): string;
 /** A turn's own words, with injected blocks and secrets removed. @param {string} text */

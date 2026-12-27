@@ -3,10 +3,10 @@
 // arguments, and the one indicator line. The Claude Code mod, the capture worker and the dry-run tool share these, so every
 // surface submits the same shape. Only gated items become arguments, and an argument carries only the item's own text.
 import { captureIdempotencyKey, isCaptureSession } from "./capture-session.js";
-import { CAPTURED_LIMITS, GATE_VERSION, HELP_AREAS, THRESHOLDS, DEFAULT_THRESHOLD, dedupeItems, gateReason } from "./gate.js";
+import { CAPTURED_LIMITS, GATE_VERSION, HELP_AREAS, THRESHOLDS, DEFAULT_THRESHOLD, MASK, dedupeItems, gateReason } from "./gate.js";
 import { parseExtraction } from "./extract-prompt.js";
 import { emptyLedger, recordMarker } from "./budget.js";
-import { turnText } from "./redact.js";
+import { READ_LIMITS, spokenText, stripTerminal } from "./redact.js";
 
 /** The surfaces this package captures from, with the words its items' origin and intent use. Never a path or a session id. */
 export const SURFACE_LABELS = Object.freeze(/** @type {Record<string, string>} */ ({ claude_code: "Claude Code", codex: "Codex" }));
@@ -73,6 +73,16 @@ export function captureRun(items, options) {
   return { kept: kept.slice(0, CAPTURED_LIMITS.perRun).map(entry => entry.item), dropped: dropped.sort((a, b) => a.index - b.index) };
 }
 
+/** An item with every text in it as a terminal showed it (`stripTerminal`). Call it before the gate, which drops an item that then holds `[secret]`: a text
+ * too long to read becomes that.
+ * @template T @param {T} item @returns {T} */
+export function stripItem(item) {
+  if (typeof item === "string") return /** @type {T} */ (item.length > READ_LIMITS.turn ? MASK : stripTerminal(item));
+  if (Array.isArray(item)) return /** @type {T} */ (item.map(stripItem));
+  if (item === null || typeof item !== "object") return item;
+  return /** @type {T} */ (Object.fromEntries(Object.entries(item).map(([key, value]) => [key, stripItem(value)])));
+}
+
 /**
  * From an extractor's raw answer to `submitDraft` arguments in one call: parse, gate, deduplicate, cap. The mod uses it on what
  * the worker left when it had no Node to gate with, and the worker uses it on what it extracted itself.
@@ -80,8 +90,9 @@ export function captureRun(items, options) {
  *   decisionTitles?: readonly string[], queuedTitles?: readonly string[], earlierTitles?: readonly string[] }} input
  */
 export function submissionsFromAnswer(input) {
-  const items = parseExtraction(input.answer);
-  const run = captureRun(items, { ...input, source: input.source });
+  // Both sides alike, before the gate: an answer can hold a code of its own, and a job an earlier version left holds the source's.
+  const items = parseExtraction(input.answer).map(stripItem);
+  const run = captureRun(items, { ...input, source: stripTerminal(input.source) });
   return { submissions: run.kept.map(item => toSubmission(item, input)), extracted: items.length, dropped: run.dropped };
 }
 
@@ -93,7 +104,7 @@ export function submissionsFromAnswer(input) {
  */
 export function offTheRecordIn(messages) {
   let ledger = emptyLedger();
-  for (const message of messages) if (message && message.role === "user" && typeof message.text === "string") ledger = recordMarker(ledger, turnText(message.text));
+  for (const message of messages) if (message && message.role === "user" && typeof message.text === "string") ledger = recordMarker(ledger, spokenText(message.text));
   return ledger.captureOff === true;
 }
 
@@ -107,7 +118,7 @@ function untilLabel(date, now) {
  * The one indicator line from a `status` or picture `capture` block and this computer's own state: the session's
  * off-the-record marker, a local pause, and items that could not reach OrgSync. An empty string shows nothing.
  * @param {{ capture?: { company?: string, you?: string, pausedUntil?: string | null } | null, off?: boolean, pausedUntil?: number | null,
- *   unsent?: boolean, now?: number }} state
+ *   unsent?: boolean, refused?: number, now?: number }} state
  */
 export function captureLine(state) {
   const now = state.now ?? Date.now();
@@ -120,5 +131,6 @@ export function captureLine(state) {
   if (until) return `Paused until ${untilLabel(new Date(until), now)}`;
   if (you === "needs_notice") return "Capture waiting for your OK";
   // A pause that has ended reads as on, as the server reads it.
+  if (state.refused) return `${state.refused === 1 ? "1 captured item wasn't saved" : `${state.refused} captured items weren't saved`} · /orgsync:capture`;
   return state.unsent ? "Capture couldn't reach OrgSync" : "Capture on · /orgsync:capture off";
 }

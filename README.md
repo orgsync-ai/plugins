@@ -91,6 +91,10 @@ sends to OrgSync.
 
 ## What's new
 
+- **0.29.1** (December 27, 2026). When OrgSync saves suggestions from your Claude Code conversations, text copied from a terminal
+  now goes without its color codes, which made OrgSync turn the suggestion down. More passwords and keys are masked before
+  anything is sent, also ones split by characters nobody can see. If OrgSync can't be reached, a suggestion waits up to a
+  day and goes only to the company it was found in. Suggestions that 0.29.0 left waiting are dropped once when you update.
 - **0.29.0** (December 26, 2026). A short morning brief your AI can send before work, set up from
   `/orgsync:get-started`. `/orgsync:today` keeps your first weekly priority in view and says when all is clear. After you
   answer a teammate's question, your AI can offer to save it as a company decision, and one answer closes the question.

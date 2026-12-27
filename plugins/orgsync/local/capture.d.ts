@@ -48,6 +48,9 @@ export function captureRun(items: readonly unknown[], options: {
     kept: import("./gate.js").CaptureItem[];
     dropped: import("./gate.js").Dropped[];
 };
+/** An item with every text in it as a terminal showed it (`stripTerminal`). Call it before the gate, which drops an item that then holds `[secret]`.
+ * @template T @param {T} item @returns {T} */
+export function stripItem<T>(item: T): T;
 /**
  * From an extractor's raw answer to `submitDraft` arguments in one call: parse, gate, deduplicate, cap. The mod uses it on what
  * the worker left when it had no Node to gate with, and the worker uses it on what it extracted itself.
@@ -102,7 +105,7 @@ export function offTheRecordIn(messages: readonly {
  * The one indicator line from a `status` or picture `capture` block and this computer's own state: the session's
  * off-the-record marker, a local pause, and items that could not reach OrgSync. An empty string shows nothing.
  * @param {{ capture?: { company?: string, you?: string, pausedUntil?: string | null } | null, off?: boolean, pausedUntil?: number | null,
- *   unsent?: boolean, now?: number }} state
+ *   unsent?: boolean, refused?: number, now?: number }} state
  */
 export function captureLine(state: {
     capture?: {
@@ -113,6 +116,7 @@ export function captureLine(state: {
     off?: boolean;
     pausedUntil?: number | null;
     unsent?: boolean;
+    refused?: number;
     now?: number;
 }): string;
 /** The surfaces this package captures from, with the words its items' origin and intent use. Never a path or a session id. */

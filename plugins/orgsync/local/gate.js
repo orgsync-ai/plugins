@@ -47,6 +47,31 @@ export function hasCardNumber(text) {
   return false;
 }
 
+/** Characters that show nothing: zero-width spaces and joiners, soft hyphens, direction marks, selectors and tag letters. Emoji and several
+ * scripts need some of them, so they are never a fault by themselves. */
+export const INVISIBLE = /[\p{Default_Ignorable_Code_Point}\p{Cf}]/u;
+
+/** Whether a text holds a secret that characters nobody can see stand in or beside: it is looked for with them left out, where the place of
+ * each counts as an edge of a word, and with a space for each. Identical to core's `hasSplitCredential`. @param {string} text */
+export function hasSplitCredential(text) {
+  if (!INVISIBLE.test(text)) return false;
+  const edges = new Set([0]);
+  let closed = "";
+  for (const character of text) if (INVISIBLE.test(character)) edges.add(closed.length); else closed += character;
+  const word = (/** @type {number} */ at) => /\w/.test(closed.charAt(at)), edge = (/** @type {number} */ at) => edges.has(at) || word(at - 1) !== word(at);
+  const shapes = [...CREDENTIAL_PATTERNS, /\b\d(?:[ -]?\d){12,18}\b/].map(({ source, flags }) => ({ bound: source.startsWith("\\b"),
+    digits: !/[a-z]/i.test(source.replace(/\\[a-z]/g, "")), pattern: new RegExp(source.replace(/^\\b|\\b$/g, ""), `${flags}y`) }));
+  for (let at = 0; at < closed.length; at += 1) for (const { bound, digits, pattern } of shapes) {
+    if (bound && !edge(at)) continue;
+    pattern.lastIndex = at;
+    const found = pattern.exec(closed)?.[0];
+    // A number must end where it ends, or part of a longer one would count; a key is told by its letters.
+    if (found && (!digits || edge(at + found.length)) && (/\D/.test(found.replace(/[ -]/g, "")) || found.length < 13 || hasCardNumber(found))) return true;
+  }
+  const spaced = Array.from(text, character => INVISIBLE.test(character) ? " " : character).join("");
+  return CREDENTIAL_PATTERNS.some(pattern => pattern.test(spaced)) || hasCardNumber(spaced);
+}
+
 /** Secrets said in words, on the person's side only (the server keeps the shared list above): a password, passphrase or key
  * followed by a value with a digit or symbol, in English or French. */
 export const LOCAL_SECRET_PATTERNS = Object.freeze([
@@ -58,7 +83,7 @@ export const MASK = "[secret]";
 
 /** Whether a text carries a credential shape, a card number or a masked secret. @param {string} text */
 export const hasCredential = text => text.includes(MASK) || CREDENTIAL_PATTERNS.some(pattern => pattern.test(text)) ||
-  LOCAL_SECRET_PATTERNS.some(pattern => pattern.test(text)) || hasCardNumber(text);
+  LOCAL_SECRET_PATTERNS.some(pattern => pattern.test(text)) || hasCardNumber(text) || hasSplitCredential(text);
 
 /** The contract's limits for a captured item (`CAPTURE_LIMITS`, `CONTRACT_LIMITS.maxTitleChars`) and Q9's per-run cap. */
 export const CAPTURED_LIMITS = Object.freeze({ maxTitleChars: 120, maxSummaryChars: 600, maxExcerpts: 3, maxExcerptChars: 500, perRun: 5 });

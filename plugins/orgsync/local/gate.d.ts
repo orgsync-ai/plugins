@@ -1,3 +1,7 @@
+/** Characters that show nothing: zero-width spaces and joiners, soft hyphens, direction marks, selectors and tag letters. */
+export const INVISIBLE: RegExp;
+/** Whether a text holds a secret that characters nobody can see stand in or beside. Identical to core's `hasSplitCredential`. @param {string} text */
+export function hasSplitCredential(text: string): boolean;
 /** Whether a run of 13 to 19 digits, spaces or dashes allowed between them, passes the Luhn check, as a card number does.
  * Identical to core's `hasCardNumber`. @param {string} text */
 export function hasCardNumber(text: string): boolean;

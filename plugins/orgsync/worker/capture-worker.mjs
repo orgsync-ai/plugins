@@ -28,6 +28,7 @@
 //     Claude Code:  work/<id>/source.txt holds the redacted text (local/redact.js redactMessages, only the turns since the last
 //                   capture) and, optionally, work/<id>/prompt.txt the extractor prompt (local/extract-prompt.js extractPrompt);
 //                   the mod writes both before the job file, then detaches worker.sh,
+//                   "companyId": the company connected then; what comes of the job is sent to no other,
 //     optional:     "model": the capture_model choice (Claude Code), "decisionTitles", "queuedTitles", "earlierTitles": string arrays }
 //   Without Node, worker.sh extracts a Claude Code job itself and renames it jobs/<id>.answered.json beside work/<id>/answer.txt;
 //   the mod then calls local/capture.js submissionsFromAnswer({ answer, source, … }) itself and deletes both.
@@ -35,7 +36,9 @@
 // Outbox entry (JSON, version 1). A drainer submits it, deletes it on `draft_submitted` or a final refusal (capture_duplicate,
 // capture_session_forgotten, capture_sensitive_pattern, capture_too_large, capture_extractor_retired), and keeps it otherwise
 // until it expires: a submit entry 24 hours after createdAt, a forget entry 7 days after.
-//   { "version": 1, "kind": "submit", "surface", "session", "createdAt", "arguments": submitDraft's arguments (local/capture.js) }
+//   { "version": 1, "kind": "submit", "surface", "session", "companyId", "createdAt", "arguments": submitDraft's arguments (local/capture.js) }
+//     "companyId" is the only company it may be sent to; one without it is never sent. Codex's hook cannot tell the company yet, so its
+//     entries have none and only expire.
 //   { "version": 1, "kind": "forget", "surface", "session", "createdAt" }   → discard { captureSession: session }
 //
 // Ledger (JSON, version 1). The drainer sets "sent": true and fills "draftId" by idempotency key after a submission succeeds, so
@@ -57,7 +60,7 @@ export const LIMITS = Object.freeze({ spoolMs: DAY, submitMs: DAY, forgetMs: 7 *
 const SURFACES = ["claude_code", "codex"], TRIGGERS = ["pre_compact", "session_end", "idle"];
 const ID = /^(cs1_[a-f0-9]{64})\.[A-Za-z0-9._-]{1,80}$/;
 /** Final refusals: the item can never be accepted, so the outbox drops it. */
-export const FINAL_REFUSALS = Object.freeze(["capture_duplicate", "capture_session_forgotten", "capture_sensitive_pattern", "capture_too_large", "capture_extractor_retired"]);
+export const FINAL_REFUSALS = Object.freeze(["capture_duplicate", "capture_session_forgotten", "capture_sensitive_pattern", "capture_too_large", "capture_extractor_retired", "invalid_action", "invalid_arguments"]);
 
 /** The person's Codex MCP servers by name, from `codex mcp list --json` (which reads Codex's own configuration and starts no
  * server), or null when that cannot be told, including a name a configuration override cannot address. A mock replaces the
@@ -125,6 +128,7 @@ export function readJob(root, name) {
     !(job.steering === undefined || (typeof job.steering === "string" && /^[A-Za-z0-9_-]{1,80}\.json$/.test(job.steering))))) return null;
   const model = typeof job.model === "string" && /^[a-z0-9][a-z0-9.-]{0,39}$/.test(job.model) ? job.model : null;
   return { id, surface: /** @type {"claude_code" | "codex"} */ (job.surface), session: /** @type {string} */ (job.session), trigger: /** @type {string} */ (job.trigger),
+    companyId: typeof job.companyId === "string" && job.companyId.length <= 200 ? job.companyId : null,
     createdAt: /** @type {string} */ (job.createdAt), offset: job.surface === "codex" ? /** @type {number} */ (job.offset) : 0, linked: job.linked === true,
     source: typeof job.source === "string" ? job.source : "", steering: typeof job.steering === "string" ? job.steering : null, model,
     decisionTitles: titles(job.decisionTitles), queuedTitles: titles(job.queuedTitles), earlierTitles: titles(job.earlierTitles) };
@@ -308,7 +312,7 @@ export async function processJob(root, job, options) {
   const room = Math.max(0, LIMITS.perSession - ledger.drafts.length), submissions = result.submissions.slice(0, room);
   for (const args of submissions) {
     writePrivate(join(root, "outbox", `${job.session}.${args.idempotencyKey.slice(5, 21)}.json`),
-      { version: 1, kind: "submit", surface: job.surface, session: job.session, createdAt: new Date(now).toISOString(), arguments: args });
+      { version: 1, kind: "submit", surface: job.surface, session: job.session, ...(job.companyId ? { companyId: job.companyId } : {}), createdAt: new Date(now).toISOString(), arguments: args });
   }
   saveLedger({ offset: nextOffset, titles: [...ledger.titles, ...submissions.map(args => args.title)].slice(-50),
     drafts: [...ledger.drafts, ...submissions.map(args => ({ key: args.idempotencyKey, draftId: null, at: new Date(now).toISOString() }))] });

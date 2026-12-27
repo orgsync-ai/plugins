@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { captureSession } from "../local/capture-session.js";
 import { submissionsFromAnswer, toSubmission } from "../local/capture.js";
 import { EXTRACT_COMMANDS, LIMITS, codexServers, mcpOff, runWorker, sweep } from "./capture-worker.mjs";
-import { callHash, checkCall, courierCommand, runCourier } from "./courier.mjs";
+import { callHash, checkCall, courierCommand, courierPrompt, pendingEntries, runCourier } from "./courier.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url)), pluginRoot = dirname(here);
 const SID = "0199aaaa-bbbb-7ccc-8ddd-eeeeffff0000", SESSION = captureSession(SID);
@@ -43,7 +43,7 @@ let stamp = 0;
 function codexJob(t, overrides = {}) {
   const id = `${SESSION}.20261026T1300${String(stamp++).padStart(2, "0")}Z.1`;
   linkSync(t.transcript, join(t.root, "spool", `${id}.jsonl`));
-  writeFileSync(join(t.root, "jobs", `${id}.json`), JSON.stringify({ version: 1, surface: "codex", session: SESSION, trigger: "session_end", offset: 0, linked: true,
+  writeFileSync(join(t.root, "jobs", `${id}.json`), JSON.stringify({ version: 1, surface: "codex", session: SESSION, trigger: "session_end", companyId: "company-a", offset: 0, linked: true,
     source: "", steering: `${SID}.json`, createdAt: "2026-10-26T13:05:00.000Z", ...overrides }));
   return id;
 }
@@ -62,7 +62,7 @@ test("mocked extraction end to end: only gated arguments reach the outbox, the c
   const [name] = outbox(t);
   const entry = readOutbox(t, name);
   const expected = toSubmission(REFUNDS, { surface: "codex", extractor: "codex-1", trigger: "session_end", session: SESSION, date: "2026-10-26T13:05:00.000Z" });
-  assert.deepEqual({ ...entry, createdAt: "x" }, { version: 1, kind: "submit", surface: "codex", session: SESSION, createdAt: "x", arguments: expected });
+  assert.deepEqual({ ...entry, createdAt: "x" }, { version: 1, kind: "submit", surface: "codex", session: SESSION, companyId: "company-a", createdAt: "x", arguments: expected });
   assert.equal(name, `${SESSION}.${expected.idempotencyKey.slice(5, 21)}.json`);
   assert.doesNotMatch(readFileSync(join(t.root, "outbox", name), "utf8"), /CANARY|sk_live|Noted/);
   // The extractor read the redacted text: the decision, never the tool output or the key, and ran as a capture child.
@@ -172,6 +172,29 @@ test("a Claude Code job from the mod: redacted text in, gated arguments out, the
   assert.deepEqual(EXTRACT_COMMANDS.codex(["gmail", "orgsync"]), ["codex", "exec", "--ephemeral", "-s", "read-only", "--skip-git-repo-check",
     "-c", "mcp_servers.gmail.enabled=false", "-c", "mcp_servers.orgsync.enabled=false", "--output-last-message", "answer.txt", "-"]);
   clean(t);
+});
+
+test("the courier hands over a waiting item cleaned of terminal codes, and never one that then shows a secret", () => {
+  const root = mkdtempSync(join(tmpdir(), "orgsync-courier-")), key = ["sk", "live_FAKEfake0123456789abcd"].join("-");
+  try {
+    mkdirSync(join(root, "outbox"), { recursive: true });
+    [["a", "Refunds are \u001b[32mallowed\u001b[0m within 14 days."], ["b", `Deploys use ${key.slice(0, 12)}\u001b[0m${key.slice(12)}.`], ["c", `Deploys use prod\0${key}`]].forEach(([name, summary]) =>
+      writeFileSync(join(root, "outbox", `${name}.json`), JSON.stringify({ version: 1, kind: "submit", surface: "codex", session: "s", companyId: "company-a", createdAt: new Date(1000).toISOString(),
+        arguments: { idempotencyKey: name, title: "A rule", summary, excerpts: [{ text: summary }] } })));
+    assert.deepEqual(pendingEntries(root, 2000).map(({ key: id, args }) => [id, args.summary]), [["a", "Refunds are allowed within 14 days."]]);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("the courier hands over items of one company at a time, and none that names no company", () => {
+  const root = mkdtempSync(join(tmpdir(), "orgsync-courier-"));
+  try {
+    mkdirSync(join(root, "outbox"), { recursive: true });
+    for (const [name, companyId] of [["a", undefined], ["b", "company-a"], ["c", "company-b"], ["d", "company-a"]]) writeFileSync(join(root, "outbox", `${name}.json`),
+      JSON.stringify({ version: 1, kind: "submit", surface: "codex", session: "s", companyId, createdAt: new Date(1000).toISOString(), arguments: { idempotencyKey: name, title: "A rule", summary: "A rule.", excerpts: [] } }));
+    const entries = pendingEntries(root, 2000);
+    assert.deepEqual(entries.map(entry => entry.key), ["b", "d"]);
+    assert.match(courierPrompt(entries), /or companyId is not "company-a", call nothing else/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
 test("expires unsent items after 24 hours and forgets after 7 days, and deletes old copies, jobs and locks", () => {

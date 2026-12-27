@@ -178,7 +178,9 @@ Keep the reply to the brief, the list and short lines below it, as
 6. **Act from here.** Offer, in one line at the end, to work through the list in its order, one item at a time. For
    each, open it in full first, then offer only the actions it allows:
    - a request: answer, agree, decline, propose other terms, start, report a blocker, submit or review, as
-     /orgsync:request describes; an AI employee's suggestion is added to its goal with `adopt` or declined, never agreed to;
+     /orgsync:request describes; for an AI employee's question or blocker, when the `list` tool has a `sameQuestions` field,
+     first look for others asking the same ([how](../orgsync/references/collaboration.md#respond-and-move-work)); an AI
+     employee's suggestion is added to its goal with `adopt` or declined, never agreed to;
    - a shared source, suggested fix or problem report (Owners and Decision approvers): accept, decide or look, as
      [managing sources](../orgsync/references/sources.md) describes;
    - their own private draft: share or discard, as [sharing](../orgsync/references/sharing.md) describes; captured

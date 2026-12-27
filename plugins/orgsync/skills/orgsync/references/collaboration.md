@@ -58,6 +58,15 @@ the `request`:
   requested or inconclusive, with a reason. Accepted does not complete a goal or make a company decision.
   When an AI employee asked for information and the person answering is also its reviewer, their one confirmed answer
   completes the request; OrgSync's confirmation says so.
+- **Several AI employees asking the same thing.** Only when the `list` tool has a `sameQuestions` field; otherwise answer
+  each alone and do not mention this. Read `what: "inbox"`, `view: "needs_you"` with `sameQuestions` true. Groups are only
+  suggestions. Show a group as one item: the missing fact, then who asks and all that each one wrote, in their own words,
+  and `total` when more ask than are shown. Ask the person for one answer and which ask something else; never answer for
+  them. Make one `collaborate` call on a question they kept (`unblock` for a blocker, the answer as `reason`; `submit` for
+  an information request, the answer as `result`) and name the others they kept in `alsoAnswers`, by `collaborationId`,
+  with `revision` as `expectedRevision`. One they set apart or have not seen is never named and stays open. It always needs
+  their yes to a full preview, never one line: show all that `nextStep` lists. If one changed, none is answered: read
+  again. Needs you never counts a group as one.
 - The recipient of a decision request with `options` **chooses** one (`operation: "choose"` with its `optionId`),
   which closes the request with no further review, or answers Other with one sentence (`other`), which goes to its
   reviewer as a submission. Show each option's label as the asker wrote it, none preselected. Choosing answers the

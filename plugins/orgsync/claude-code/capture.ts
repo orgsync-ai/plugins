@@ -6,7 +6,7 @@ import { indexTitles, markOffRecord } from "./steering.js";
 import { redactMessages } from "../local/redact.js";
 import { EXTRACTORS, extractPrompt } from "../local/extract-prompt.js";
 import { dedupeItems, gateItems } from "../local/gate.js";
-import { captureLine, offTheRecordIn, submissionsFromAnswer, toSubmission } from "../local/capture.js";
+import { captureLine, offTheRecordIn, stripItem, submissionsFromAnswer, toSubmission } from "../local/capture.js";
 import { captureSession } from "../local/capture-session.js";
 import { sha256Hex } from "../local/sha256.js";
 
@@ -25,13 +25,17 @@ import { sha256Hex } from "../local/sha256.js";
  */
 
 const DATA = { plugin: "orgsync", key: "data" } as const;
-const SESSIONS = "capture:v1:sessions";
+const SESSIONS = "capture:v1:sessions", REFUSED = "capture:v1:refused";
 const DAY = 86_400_000, SESSION_CAP = 10, LOCK_MS = 5 * 60_000, IDLE_MS = 30 * 60_000, MIN_CHARS = 200, KEEP_MS = 30 * DAY, KEEP_SESSIONS = 100;
 /** Refusals after which nothing more of a run is sent; a duplicate, an oversized item or a credential shape skips that item only. */
 const STOP = new Set(["capture_off", "capture_paused", "capture_notice_required", "capture_limit_reached", "capture_extractor_retired"]);
 /** Refusals that end an outbox entry: it can never be accepted (the worker's FINAL_REFUSALS). */
-const FINAL = new Set(["capture_duplicate", "capture_session_forgotten", "capture_sensitive_pattern", "capture_too_large", "capture_extractor_retired"]);
+const FINAL = new Set(["capture_duplicate", "capture_session_forgotten", "capture_sensitive_pattern", "capture_too_large", "capture_extractor_retired", "invalid_action", "invalid_arguments"]);
+/** Final refusals of an item's own text, which the person hears of once; a repeat or a forgotten session is no loss. */
+const TOLD = new Set(["capture_sensitive_pattern", "capture_too_large", "invalid_action", "invalid_arguments"]);
 const OUTBOX = /^(cs1_[a-f0-9]{64})\.(?:[a-f0-9]{16}|forget)\.json$/, ANSWERED = /^(cs1_[a-f0-9]{64})\.[A-Za-z0-9._-]{1,80}\.answered\.json$/;
+/** Deletes a session's unsent items, not a forget it still owes. */
+const DROP_UNSENT = 'for f in "$1/outbox/$2".*.json; do case "$f" in *.forget.json) ;; *) rm -f "$f" ;; esac; done';
 const MODELS = new Set(["default", "haiku", "sonnet", "opus"]);
 type Trigger = "pre_compact" | "idle";
 type Mark = { length: number; hash: string };
@@ -51,6 +55,13 @@ const current = (data: OrgSyncData | null | undefined): OrgSyncCapture => data?.
 async function read($: EngineInterface): Promise<OrgSyncData | null> { return (await $.state.get(DATA)).value ?? null; }
 function save($: EngineInterface, fn: (c: OrgSyncCapture) => OrgSyncCapture): Promise<OrgSyncData> {
   return update($, DATA, held => held ? { ...held, capture: fn(current(held)) } : held as unknown as OrgSyncData); // nothing stored yet: leave it so (typed for the engine's StateRef overload)
+}
+/** Counts items OrgSync refused for good, never their text. The count is kept on this computer, so it outlives the session, and
+ * the band says so until `/orgsync:capture` has told the person. */
+async function countRefused($: EngineInterface, more: number): Promise<void> {
+  const refused = more + ((await $.store.get(REFUSED)) as number | null | undefined ?? 0);
+  if (more) await $.store.set(REFUSED, refused);
+  await save($, c => ({ ...c, refused }));
 }
 /** Whether this session is off the record: the person's own words (the steering ledger's sticky mark) or /orgsync:capture. */
 const offRecord = (data: OrgSyncData | null | undefined): boolean => !!data && (current(data).off || data.steering?.ledger.captureOff === true);
@@ -95,13 +106,14 @@ async function lock($: EngineInterface): Promise<string | null> {
 }
 function unlock($: EngineInterface, token: string): Promise<OrgSyncData> { return save($, c => c.running?.token === token ? { ...c, running: null } : c); }
 
-/** OrgSync's own word, just before sending: the picture can be minutes old, and the person may have paused or switched off. */
-async function captureOn($: EngineInterface, server: string): Promise<boolean> {
+/** OrgSync's own word, just before sending: the picture can be minutes old, and the person may have paused, switched off or connected
+ * another company. The company the connection is for when capture is on, else null. */
+async function captureOn($: EngineInterface, server: string): Promise<string | null> {
   const body = toolBody(await $.mcp.call(server, "status", { target: "connection" }));
   const state = body?.capture !== null && typeof body?.capture === "object" ? (body.capture as Record<string, unknown>).you : null;
   const you = state === "on" || state === "off" || state === "paused" || state === "needs_notice" || state === "unavailable" ? state : null;
   await save($, c => ({ ...c, you }));
-  return you === "on";
+  return you === "on" && typeof body?.companyId === "string" && body.companyId ? body.companyId : null;
 }
 
 /** The worker's folder, <plugin data>/orgsync/capture. A mod is not handed ${CLAUDE_PLUGIN_DATA}, so it takes the folder Claude
@@ -142,6 +154,19 @@ async function capture($: EngineInterface, trigger: Trigger, refresh: () => Prom
   } catch { await unlock($, token); }
 }
 
+/** Puts gated items that could not be sent in the worker's outbox for the next session ({@link drain}), unless the person went off the
+ * record. Named by the time and place, never by their text. */
+async function keepUnsent($: EngineInterface, session: string, companyId: string, submissions: ReturnType<typeof toSubmission>[], date: number): Promise<void> {
+  const root = await captureRoot($);
+  if (!root || offRecord(await read($)) || !await shell($, 'mkdir -p "$1/outbox"', root)) return;
+  let place = 0;
+  for (const waiting of submissions) {
+    const name = (date * 16 + place++).toString(16).padStart(16, "0");
+    await $.fs.write(`${root}/outbox/${session}.${name}.json`, JSON.stringify({ version: 1, kind: "submit", surface: "claude_code", session, companyId, createdAt: new Date(date).toISOString(), arguments: waiting }));
+  }
+  if (offRecord(await read($))) await shell($, DROP_UNSENT, root, session);
+}
+
 async function extract($: EngineInterface, go: Go, trigger: Trigger, source: string, next: Mark, token: string, refresh: () => Promise<unknown>): Promise<void> {
   try {
     const decisionTitles = await indexTitles($, go.picture), queuedTitles = draftTitles(go.picture);
@@ -152,16 +177,33 @@ async function extract($: EngineInterface, go: Go, trigger: Trigger, source: str
     const answered = typeof reply === "string" || (reply !== null && typeof reply === "object" && (reply as { isAnswered?: unknown }).isAnswered === true);
     if (!answered) return;
     await save($, c => ({ ...c, mark: next }));
+    const date = await $.clock.now();
     const run = submissionsFromAnswer({ answer: typeof reply === "string" ? reply : (reply as { text?: string }).text ?? "", source, surface: "claude_code",
-      extractor: EXTRACTORS.claude_code, trigger, session: go.session, date: await $.clock.now(), decisionTitles, queuedTitles });
-    if (run.submissions.length === 0 || !await captureOn($, go.server)) return;
+      extractor: EXTRACTORS.claude_code, trigger, session: go.session, date, decisionTitles, queuedTitles });
+    if (run.submissions.length === 0) return;
     let sent = go.sent;
+    // A call that fails, as with no network, says nothing about the items, and they are this company's only: they wait in the worker's
+    // outbox for the next session connected to it.
+    const home = go.picture.company.companyId, company = await captureOn($, go.server).catch(() => undefined);
+    if (company !== null && company !== home) await keepUnsent($, go.session, home, run.submissions.slice(0, SESSION_CAP - sent), date);
+    if (company !== home) return;
+    let index = -1;
     for (const submission of run.submissions) {
+      index++;
       if (sent >= SESSION_CAP || offRecord(await read($))) break;
-      const response = await $.mcp.call(go.server, "submitDraft", submission), body = toolBody(response, true);
+      let response: unknown;
+      try { response = await $.mcp.call(go.server, "submitDraft", submission); }
+      catch {
+        // Its answer may be what was lost, so going off the record must still ask OrgSync to forget.
+        await remember($, go.session, { sent: Math.max(sent, 1) });
+        await keepUnsent($, go.session, home, run.submissions.slice(index, index + SESSION_CAP - sent), date);
+        break;
+      }
+      const body = toolBody(response, true);
       if (body?.status === "draft_submitted") { sent = (await remember($, go.session, { sent: sent + 1 })).sent; continue; }
       const code = typeof body?.code === "string" ? body.code : null;
       if (code === "capture_session_forgotten") { await save($, c => ({ ...c, off: true })); await remember($, go.session, { off: true }); break; }
+      if (code !== null && TOLD.has(code)) await countRefused($, 1);
       if (!code || STOP.has(code) || refusalStopsReads(response)) break;
     }
     if (sent > go.sent) await refresh();
@@ -209,7 +251,7 @@ async function goOff($: EngineInterface, always: boolean): Promise<{ discarded: 
   await save($, c => ({ ...c, off: true, idleTurns: null }));
   const memory = await remember($, session, { off: true }), root = await captureRoot($);
   // The worker's own sticky marker, so a job of this session still running drops what it found, and its unsent items go.
-  if (root) await shell($, 'mkdir -p "$1/off" && : > "$1/off/$2" && for f in "$1/outbox/$2".*.json; do case "$f" in *.forget.json) ;; *) rm -f "$f" ;; esac; done',
+  if (root) await shell($, `mkdir -p "$1/off" && : > "$1/off/$2" && ${DROP_UNSENT}`,
     root, session);
   return always || memory.sent > 0 || memory.forget ? forget($, session) : { discarded: 0, stillShared: 0 };
 }
@@ -234,7 +276,7 @@ export async function atSessionEnd($: EngineInterface): Promise<void> {
   await $.fs.write(`${root}/work/${id}/source.txt`, source);
   await $.fs.write(`${root}/work/${id}/prompt.txt`, extractPrompt({ transcript: source, decisionTitles, queuedTitles }));
   // The job last: the worker takes only a job whose files are all there.
-  await $.fs.write(`${root}/jobs/${id}.json`, JSON.stringify({ version: 1, surface: "claude_code", session: go.session, trigger: "session_end", createdAt: new Date(now).toISOString(),
+  await $.fs.write(`${root}/jobs/${id}.json`, JSON.stringify({ version: 1, surface: "claude_code", session: go.session, trigger: "session_end", companyId: go.picture.company.companyId, createdAt: new Date(now).toISOString(),
     model: choice === "default" ? await $.session.model() : choice, decisionTitles, queuedTitles }));
   await shell($, 'nohup /bin/sh "$1" "$2" >/dev/null 2>&1 </dev/null &', `${$.plugin.root}/worker/worker.sh`, root);
 }
@@ -242,7 +284,8 @@ export async function atSessionEnd($: EngineInterface): Promise<void> {
 /**
  * At the start of a session: sends what the worker kept from earlier sessions, through this person's own connection and only
  * while OrgSync's `status` says capture is on, and the forgets this computer still owes. A sent or finally refused entry is
- * deleted; one OrgSync could not take now waits, at most 24 hours. Each item passes the gate again and is checked against the
+ * deleted; one OrgSync could not take now waits, at most 24 hours. One found while another company was connected waits for that company,
+ * and one that names none, as an earlier version left it, is deleted: neither is ever sent to this one. Each item passes the gate again and is checked against the
  * company's decisions and the person's queue as they stand now.
  */
 export async function drain($: EngineInterface, refresh: () => Promise<unknown>): Promise<void> {
@@ -253,21 +296,26 @@ export async function drain($: EngineInterface, refresh: () => Promise<unknown>)
   if (!root) return;
   const names = async (folder: string) => (await $.fs.list(`${root}/${folder}`).catch(() => [])).map(listed => listed.name).sort();
   const outbox = (await names("outbox")).filter(name => OUTBOX.test(name)), answered = (await names("jobs")).filter(name => ANSWERED.test(name));
+  // What an earlier session was not told of yet.
+  if (await $.store.get(REFUSED)) await countRefused($, 0);
   if (outbox.length === 0 && answered.length === 0) return;
   const now = await $.clock.now(), cutoff = new Date(now - DAY).toISOString(), done: string[] = [];
   const decisionTitles = await indexTitles($, picture), queuedTitles = draftTitles(picture);
-  let on: boolean | null = null, stop = false, sent = 0;
-  const allowed = async () => (on ??= enabled && picture.capture?.you === "on" && await captureOn($, server));
+  let on: string | false | null = null, stop = false, sent = 0, refused = 0;
+  const allowed = async () => (on ??= enabled && picture.capture?.you === "on" && (await captureOn($, server).catch(() => null) ?? false));
   /** Drafts sent from outbox entries, by the entry name's 16 hex (the idempotency key's), for the worker's ledger. */
   const filled: { session: string; hex: string; draftId: string | null }[] = [];
-  /** One submission: the draft's id once sent, true when refused for good, false when it should wait. */
-  const submit = async (session: string, submission: Record<string, unknown>): Promise<string | boolean> => {
-    const response = await $.mcp.call(server, "submitDraft", submission), body = toolBody(response, true);
-    if (body?.status === "draft_submitted") { sent++; await remember($, session, { sent: (await recall($, session)).sent + 1 }); return typeof body.draftId === "string" ? body.draftId : true; }
+  /** One submission: its draft once sent, "refused" when OrgSync will not take its text, true when it ends otherwise, false when it should wait. A call that
+   * fails, as with no network, says nothing about the item, so the item waits and nothing more is tried. */
+  const submit = async (session: string, submission: Record<string, unknown>): Promise<{ draftId: string | null } | "refused" | boolean> => {
+    let response: unknown;
+    try { response = await $.mcp.call(server, "submitDraft", submission); } catch { stop = true; await remember($, session, { sent: Math.max((await recall($, session)).sent, 1) }); return false; }
+    const body = toolBody(response, true);
+    if (body?.status === "draft_submitted") { sent++; await remember($, session, { sent: (await recall($, session)).sent + 1 }); return { draftId: typeof body.draftId === "string" ? body.draftId : null }; }
     const code = typeof body?.code === "string" ? body.code : null;
     if (code === "capture_session_forgotten") await remember($, session, { off: true });
     if (!code || STOP.has(code) || refusalStopsReads(response)) stop = true;
-    return code !== null && FINAL.has(code);
+    return code === null || !FINAL.has(code) ? false : TOLD.has(code) ? "refused" : true;
   };
   for (const name of outbox) {
     if (stop) break;
@@ -275,11 +323,13 @@ export async function drain($: EngineInterface, refresh: () => Promise<unknown>)
     if (name.endsWith(".forget.json")) { if (await forget($, session)) done.push(path); continue; }
     if (memory.off || memory.sent >= SESSION_CAP) { done.push(path); continue; }
     try {
-      const entry = JSON.parse(await $.fs.read(path)) as { createdAt?: string; arguments?: { title: string; summary: string; excerpts: { text: string }[]; area?: string;
+      const entry = JSON.parse(await $.fs.read(path)) as { createdAt?: string; companyId?: string; arguments?: { title: string; summary: string; excerpts: { text: string }[]; area?: string;
         classification?: string; capture: { extractor: string; trigger: string } } };
-      if (typeof entry.createdAt !== "string" || entry.createdAt < cutoff || !entry.arguments) { done.push(path); continue; }
-      if (!await allowed()) break;
-      const proposed = entry.arguments, texts = proposed.excerpts.map(excerpt => excerpt.text);
+      if (typeof entry.createdAt !== "string" || entry.createdAt < cutoff || !entry.arguments || typeof entry.companyId !== "string") { done.push(path); continue; }
+      const company = await allowed();
+      if (!company) break;
+      if (entry.companyId !== company) continue;
+      const proposed = stripItem(entry.arguments), texts = proposed.excerpts.map(excerpt => excerpt.text);
       const gated = gateItems([{ title: proposed.title, summary: proposed.summary, excerpts: texts, kind: proposed.classification === "way_of_working" ? "way_of_working" : "decision",
         area: proposed.area ?? null, confidence: 1, sensitive: "none", decided: "confirmed", scope: "company" }], { source: [proposed.title, proposed.summary, ...texts].join("\n"), threshold: 0 });
       const fresh = dedupeItems(gated.kept, { decisionTitles, queuedTitles });
@@ -288,7 +338,8 @@ export async function drain($: EngineInterface, refresh: () => Promise<unknown>)
         const outcome = await submit(session, toSubmission(item, { surface: "claude_code", extractor: proposed.capture.extractor, trigger: proposed.capture.trigger,
           session, date: entry.createdAt }));
         finished = outcome !== false;
-        if (typeof outcome === "string") filled.push({ session, hex: name.slice(session.length + 1, -".json".length), draftId: outcome });
+        if (outcome === "refused") refused++;
+        else if (typeof outcome === "object") filled.push({ session, hex: name.slice(session.length + 1, -".json".length), draftId: outcome.draftId });
       }
       if (finished) done.push(path);
     } catch { done.push(path); }
@@ -298,14 +349,18 @@ export async function drain($: EngineInterface, refresh: () => Promise<unknown>)
     if (stop) break;
     const session = ANSWERED.exec(name)![1]!, id = name.slice(0, -".answered.json".length), job = `${root}/jobs/${name}`, work = `${root}/work/${id}`;
     if ((await recall($, session)).off) { done.push(job, work); continue; }
-    if (!await allowed()) break;
+    const company = await allowed();
+    if (!company) break;
     try {
-      const meta = JSON.parse(await $.fs.read(job)) as { createdAt?: string };
-      if (typeof meta.createdAt !== "string" || meta.createdAt < cutoff) { done.push(job, work); continue; }
+      const meta = JSON.parse(await $.fs.read(job)) as { createdAt?: string; companyId?: string };
+      if (typeof meta.companyId === "string" && meta.companyId !== company) continue;
+      if (typeof meta.createdAt !== "string" || meta.createdAt < cutoff || meta.companyId === undefined) { done.push(job, work); continue; }
       const run = submissionsFromAnswer({ answer: await $.fs.read(`${work}/answer.txt`), source: await $.fs.read(`${work}/source.txt`), surface: "claude_code",
         extractor: EXTRACTORS.claude_code, trigger: "session_end", session, date: meta.createdAt, decisionTitles, queuedTitles });
-      for (const submission of run.submissions) if (!stop) await submit(session, submission);
-      if (!stop) done.push(job, work);
+      let lost = 0;
+      for (const submission of run.submissions) if (!stop && await submit(session, submission) === "refused") lost++;
+      // Counted once the whole job is through: one that waits is sent again from its start.
+      if (!stop) { refused += lost; done.push(job, work); }
     } catch { done.push(job, work); }
   }
   // The worker's ledger records that the session sent something, and each draft's id, so a later off the record there asks
@@ -321,6 +376,7 @@ export async function drain($: EngineInterface, refresh: () => Promise<unknown>)
       await $.fs.write(path, JSON.stringify({ ...ledger, drafts, sent: true, updatedAt: new Date(now).toISOString() }));
     } catch { /* No ledger: a worker without Node keeps none. */ }
   }
+  if (refused) await countRefused($, refused);
   if (done.length) await $.process.run(["/bin/rm", "-rf", ...done], { timeoutMs: 2000 }).catch(() => null);
   if (sent) await refresh();
 }
@@ -347,13 +403,16 @@ export async function command($: EngineInterface, input: string, refresh: () => 
   if (!picture) return null;
   if (!picture.capture) return "OrgSync has no capture on this connection.";
   if (!enabled) return "Capture suggestions are off for this app in /config.";
-  const line = bandLine(data, await $.clock.now()) || (picture.capture.company === "off" ? "Capture is off at your company." : "Capture is off for you.");
+  const refused = current(data).refused ?? 0;
+  if (refused) { await $.store.set(REFUSED, 0); await save($, c => ({ ...c, refused: 0 })); }
+  const lost = refused ? `. OrgSync refused the text of ${plural(refused, "captured item", "captured items")}, so ${refused === 1 ? "it wasn't" : "they weren't"} saved. To keep a decision, use /orgsync:decide` : "";
+  const line = (bandLine({ ...data, capture: { ...current(data), refused: 0 } }, await $.clock.now()) || (picture.capture.company === "off" ? "Capture is off at your company." : "Capture is off for you.")).replace(/\.$/, lost ? "" : ".") + lost;
   const { queued, expiringSoon } = picture.capture;
-  return queued ? `${line}. ${plural(queued, "captured item waits", "captured items wait")} for you${expiringSoon ? `, ${expiringSoon} deleted soon` : ""}: /orgsync:today.` : line;
+  return queued ? `${line}. ${plural(queued, "captured item waits", "captured items wait")} for you${expiringSoon ? `, ${expiringSoon} deleted soon` : ""}: /orgsync:today.` : lost ? `${line}.` : line;
 }
 
 /** The band's one capture line: on, off the record, paused, waiting for the person's OK, or nothing. */
 export function bandLine(data: OrgSyncData | null | undefined, now: number): string {
   if (!data || !enabled) return "";
-  return captureLine({ capture: data.picture?.capture ?? null, off: offRecord(data), now });
+  return captureLine({ capture: data.picture?.capture ?? null, off: offRecord(data), refused: current(data).refused ?? 0, now });
 }
